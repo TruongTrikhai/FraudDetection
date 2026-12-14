@@ -101,6 +101,8 @@ Phiên CPU số 12 trên Kaggle đã nhận lệnh hủy. Phiên GPU dùng study
 
 Trong Output, `gpu.txt` ghi tên thiết bị và phiên bản driver. `training_gpu.csv` ghi tỷ lệ sử dụng GPU và bộ nhớ mỗi hai giây. Kiểm tra thêm `contract.train_device`, tham số từng mô hình và tên `winner` trong `locked_params.json`. Khi nạp để kiểm tra trên máy, chương trình lấy cấu hình gốc từ tệp khóa và không huấn luyện lại.
 
+**Kiểm tra CatBoost.** Trong lần chạy GPU đầu tiên (phiên 13), CatBoost chỉ phân biệt ba mức xác suất trên 59.054 dòng Calibration. Cả 60 cây đều có hai hoặc bốn lá. Bản này chỉ dùng để chẩn đoán. Từ `search_version=2`, CatBoost nhận trực tiếp ma trận đầu vào của khối huấn luyện để tự chia khoảng. Nhật ký ghi số mức xác suất và số lá tối đa của từng lượt. Chương trình từ chối tiếp tục study GPU cũ với cách xử lý mới.
+
 ## Tái lập và kiểm tra
 
 Dùng [notebook Ngày 9](../../notebooks/08_tuning.ipynb) theo [hướng dẫn Kaggle](../../notebooks/README.md). Trên máy, dùng Parquet Ngày 1 đã kiểm tra mã băm hoặc hai CSV huấn luyện trong `data/raw/`. Các lệnh sau chạy ở thư mục gốc. Trên Windows có MinGW, thay `make` bằng `mingw32-make`.

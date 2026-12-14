@@ -3,6 +3,7 @@
 import argparse
 import json
 import math
+import os
 import shutil
 from dataclasses import asdict
 from pathlib import Path
@@ -181,12 +182,17 @@ def reproduce(
         "lightgbm": lgb.__version__,
         "catboost": cb.__version__,
         "optuna": optuna.__version__,
-        "search_version": 1,
+        "search_version": 2 if config.get("train_device") == "gpu" else 1,
     }
     if not verify_only:
         print("Training device", config.get("train_device", "cpu"), flush=True)
         (out / "models").mkdir(parents=True, exist_ok=True)
         tune(train, config, db, contract, batches, per_batch)
+    elif (
+        config.get("train_device") == "gpu" and _read(lock_path)["contract"]["search_version"] == 1
+    ):
+        # Old GPU studies are replayable but cannot be extended with the new recipe.
+        contract["search_version"] = 1
     lock, records = select_models(db, contract, config, batches)
     if verify_only:
         if lock != _read(lock_path):
@@ -321,12 +327,17 @@ def main() -> None:
     parser.add_argument("--config", type=Path, default=Path("config.yaml"))
     parser.add_argument("--data-dir", type=Path, default=Path("data/interim"))
     parser.add_argument("--input-dir", type=Path, default=Path("data/raw"))
-    parser.add_argument("--report-dir", type=Path, default=Path("artifacts/day-09"))
+    parser.add_argument("--report-dir", type=Path)
     parser.add_argument("--batches", type=int, default=2)
     parser.add_argument("--verify-only", action="store_true")
     args = parser.parse_args()
+    config = load_config(args.config)
+    device = os.environ.get("FRAUD_TRAIN_DEVICE", "gpu")
+    config["train_device"] = device
+    if args.report_dir is None:
+        args.report_dir = Path("artifacts/day-09-gpu" if device == "gpu" else "artifacts/day-09")
     result = reproduce(
-        load_config(args.config),
+        config,
         args.data_dir,
         args.input_dir,
         args.report_dir,

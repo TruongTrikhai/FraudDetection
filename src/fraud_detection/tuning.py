@@ -111,16 +111,27 @@ class TrainingData:
 
     def fit_predict(self, name: str, params: dict, path: Path | None = None) -> np.ndarray:
         if name == "catboost":
-            if self.pool is None:
-                self.pool = cb.Pool(self.x, label=self.y, thread_count=params["thread_count"])
-                self.pool.quantize(
-                    border_count=params["border_count"], random_seed=params["random_seed"]
-                )
             model = cb.CatBoostClassifier(**params)
-            model.fit(self.pool)
+            if params.get("task_type") == "GPU":
+                # Let the GPU trainer construct its own bins from the fit rows.
+                model.fit(self.x, self.y)
+            else:
+                if self.pool is None:
+                    self.pool = cb.Pool(self.x, label=self.y, thread_count=params["thread_count"])
+                    self.pool.quantize(
+                        border_count=params["border_count"], random_seed=params["random_seed"]
+                    )
+                model.fit(self.pool)
             if path:
                 model.save_model(str(path))
-            return model.predict_proba(self.future, thread_count=params["thread_count"])[:, 1]
+            scores = model.predict_proba(self.future, thread_count=params["thread_count"])[:, 1]
+            if params.get("task_type") == "GPU":
+                print(
+                    f"CatBoost GPU distinct scores={len(np.unique(scores))}, "
+                    f"max leaves={model.get_tree_leaf_counts().max()}",
+                    flush=True,
+                )
+            return scores
         if name == "B2":
             model = lgb.LGBMClassifier(**params).fit(self.x, self.y).booster_
             threads = params["n_jobs"]

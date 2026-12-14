@@ -1,4 +1,5 @@
 import json
+from unittest.mock import patch
 from zipfile import ZipFile
 
 import numpy as np
@@ -41,6 +42,19 @@ def test_gpu_training_is_explicit_for_every_recipe(monkeypatch):
     monkeypatch.setenv("FRAUD_TRAIN_DEVICE", "invalid")
     with pytest.raises(ValueError, match="FRAUD_TRAIN_DEVICE"):
         load_config()
+
+
+def test_gpu_catboost_builds_bins_from_raw_fit_only(raw):
+    data = TrainingData(raw[:280], raw[280:320])
+    config = {**load_config(), "train_device": "gpu"}
+    params = recipe("catboost", {"iterations": 10}, config)
+    with patch("fraud_detection.tuning.cb.CatBoostClassifier") as model:
+        model.return_value.predict_proba.return_value = np.zeros((40, 2))
+        model.return_value.get_tree_leaf_counts.return_value = np.array([4])
+        data.fit_predict("catboost", params)
+        model.assert_called_once_with(**params)
+        model.return_value.fit.assert_called_once_with(data.x, data.y)
+        assert data.pool is None
 
 
 def test_expansion_keeps_entire_seconds_and_fits_vocabulary_per_fold(raw):
