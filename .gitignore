@@ -1,0 +1,35 @@
+# Python & local development
+.tools/
+.venv/
+.uv-cache/
+.pre-commit-cache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+.vscode/
+.idea/
+
+# Private inputs, credentials and generated outputs
+KE_HOACH_THEO_NGAY_FRAUD.md
+.env
+.env.*
+.kaggle/
+kaggle.json
+data/*
+!data/.gitkeep
+artifacts/*
+!artifacts/.gitkeep
+mlruns/
+*.csv
+*.parquet
+*.parquet.sha256
+*.zip
+*.pkl
+*.sqlite*
+requirements.lock

@@ -1,0 +1,14 @@
+seed: 42
+label_delay_days: 30
+split:
+  train: 0.70
+  calibration: 0.10
+  test: 0.20
+
+# A là TransactionAmt, đơn vị USD. Dự đoán đúng có chi phí bằng 0.
+cost_matrix:
+  true_positive: 0.0
+  true_negative: 0.0
+  false_negative_amount_rate: 1.0
+  false_positive_base: 5.0
+  false_positive_amount_rate: 0.15
