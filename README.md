@@ -2,7 +2,7 @@
 
 [![Python CI](https://github.com/TruongTrikhai/FraudDetection/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TruongTrikhai/FraudDetection/actions/workflows/ci.yml)
 
-Dự án phát hiện gian lận trên giao dịch IEEE-CIS. Mục tiêu là so sánh chi phí bỏ sót gian lận và chặn nhầm giao dịch hợp lệ. **Ngày 7** đã tạo 58 đặc trưng hành vi theo UID, DeviceInfo và ProductCD. Mốc so sánh chính là B2, dùng LightGBM và một ngưỡng cố định được chọn theo tổng chi phí trên Calibration.
+Dự án phát hiện gian lận trên giao dịch IEEE-CIS. Mục tiêu là so sánh chi phí bỏ sót gian lận và chặn nhầm giao dịch hợp lệ. **Ngày 8** đã kiểm tra rò rỉ thời gian và so sánh từng nhóm đặc trưng với B2. Mốc B2 dùng LightGBM và một ngưỡng cố định được chọn theo tổng chi phí trên Calibration.
 
 ## Tiến độ
 
@@ -15,6 +15,7 @@ Dự án phát hiện gian lận trên giao dịch IEEE-CIS. Mục tiêu là so 
 | Ngày 5 | [Ngưỡng cố định B2 và block bootstrap](reports/day-05/README.md) | Đã xét 58.286 phương án và chạy 5.000 lần lấy mẫu theo khối thời gian |
 | Ngày 6 | [Lịch sử theo UID và DeviceInfo](reports/day-06/README.md) | 18 đặc trưng cho 590.540 giao dịch. Đã kiểm tra biên thời gian và giao dịch cùng giây |
 | Ngày 7 | [Mức chênh lệch số tiền và bối cảnh giao dịch](reports/day-07/README.md) | 40 cột mới, 58 đặc trưng tổng cộng. Đã phân biệt UID mới, UID thiếu và UID quay lại |
+| Ngày 8 | [Kiểm tra rò rỉ và so sánh từng nhóm](reports/day-08/README.md) | Lịch sử Train giữ nguyên khi thay đổi tương lai. B2 có chi phí thấp nhất trên Calibration |
 
 Mỗi ngày có một báo cáo tại `reports/day-XX/README.md`. Mỗi phần được cập nhật ngay khi hoàn thành, kèm tệp đã tạo, cách kiểm tra, kết quả và việc còn chờ.
 
@@ -33,6 +34,8 @@ Mỗi ngày có một báo cáo tại `reports/day-XX/README.md`. Mỗi phần �
 [Notebook Ngày 6](notebooks/05_velocity.ipynb) ghi `data/interim/velocity.parquet` với số giao dịch và tổng tiền trong 1 giờ, 6 giờ, 24 giờ, 7 ngày cùng thời gian từ lần giao dịch gần nhất theo từng khóa. Mỗi cửa sổ loại cả giây hiện tại. Các dòng thiếu khóa không dùng chung lịch sử.
 
 [Notebook Ngày 7](notebooks/06_deviation_context.ipynb) ghi `data/interim/features.parquet` gồm các cột Ngày 6, các mốc so sánh số tiền và các cờ trạng thái khóa. Mốc theo sản phẩm chỉ dùng các giao dịch cùng ProductCD trước giây hiện tại. Xem [danh mục và quy ước](reports/day-07/README.md).
+
+[Notebook Ngày 8](notebooks/07_ablation.ipynb) kiểm tra tính độc lập của 58 cột với dữ liệu tương lai rồi huấn luyện lại B2 và ba phiên bản lần lượt thêm Velocity, Deviation hoặc Context. Mỗi cấu hình dùng cùng Train, cùng Calibration và cùng quy tắc chọn ngưỡng.
 
 Xem [hướng dẫn chạy riêng trên Kaggle](notebooks/README.md) để thêm dữ liệu cuộc thi, chạy lại và lưu Output. GitHub chỉ nhận mã nguồn, cấu hình và tài liệu. Không đưa dữ liệu thi hoặc tệp Parquet lên repo.
 
@@ -55,9 +58,9 @@ uv run --locked ruff format --check .
 uv run --locked pytest
 ```
 
-Nếu đã có Parquet Ngày 1 trong `data/interim/` hoặc hai CSV huấn luyện trong `data/raw/`, chạy `uv run --locked make reproduce`. Trên Windows có MinGW, dùng `uv run --locked mingw32-make reproduce`. Lệnh tạo bảng 58 đặc trưng và ghi báo cáo vào `artifacts/day-07/README.md`.
+Nếu đã có Parquet Ngày 1 trong `data/interim/` hoặc hai CSV huấn luyện trong `data/raw/`, chạy `uv run --locked make reproduce`. Trên Windows có MinGW, dùng `uv run --locked mingw32-make reproduce`. Lệnh kiểm tra dữ liệu, huấn luyện bốn mô hình và ghi báo cáo vào `artifacts/day-08/README.md`.
 
-Để kiểm tra kết quả đã lưu, chạy `uv run --locked python -X utf8 src/features_offline.py --behavior --verify-only`. Để chạy riêng một ngày từ Ngày 2 đến Ngày 6, dùng đích Make tương ứng, ví dụ `reproduce-day06` cho bảng lịch sử.
+Để nạp lại bốn mô hình và kiểm tra kết quả đã lưu, chạy `uv run --locked python -X utf8 -m fraud_detection.day08 --verify-only`. Để chạy riêng một ngày từ Ngày 2 đến Ngày 7, dùng đích Make tương ứng, ví dụ `reproduce-day07` cho bảng 58 đặc trưng.
 
 ## Cấu trúc dự án
 
@@ -82,3 +85,5 @@ Chỉ dùng Train và Calibration để chọn tham số. Tập Test theo thời
 Trong [bảng đối chiếu Ngày 4](reports/day-04/README.md), tại ngưỡng 0,5, XGBoost phát hiện 838 ca và LightGBM phát hiện 798 ca. LightGBM có tổng thiệt hại mô phỏng thấp hơn 3.183,18 USD do giá trị các giao dịch bị bỏ sót thấp hơn. Đây là kết quả trên Calibration với giả định chi phí trong [config.yaml](config.yaml).
 
 Ở [Ngày 5](reports/day-05/README.md), giảm ngưỡng của LightGBM từ 0,5 xuống khoảng 0,12127 giúp phát hiện thêm 470 ca, đồng thời chặn nhầm thêm 1.261 giao dịch. Tổng thiệt hại mô phỏng giảm 52.130,03 USD (21,84%). B2 được chọn và đánh giá trên cùng Calibration nên chưa thể suy ra mức giảm trên dữ liệu tương lai.
+
+Trong [so sánh Ngày 8](reports/day-08/README.md), chi phí mô phỏng của B2 là 186.574,40 USD. Khi thêm riêng Velocity, Deviation hoặc Context, chi phí tăng lần lượt 6.301,45 USD, 1.289,11 USD và 3.327,58 USD. Cả ba cấu hình đều chặn nhầm ít hơn nhưng bỏ sót nhiều gian lận hơn. Kết quả này chỉ áp dụng cho từng nhóm riêng với cấu hình LightGBM hiện tại.

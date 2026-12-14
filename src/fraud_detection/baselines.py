@@ -58,6 +58,17 @@ def transform(frame: pl.DataFrame, encoder: dict) -> np.ndarray:
     return frame.select(expressions).to_numpy(order="c")
 
 
+def fit_lightgbm(
+    x_train: np.ndarray, y_train: np.ndarray, x_cal: np.ndarray, config: dict, path: Path
+) -> np.ndarray:
+    """Use the same default LightGBM training recipe for B1, B2 and its extensions."""
+    threads = config["baseline"]["n_jobs"]
+    model = LGBMClassifier(random_state=config["seed"], n_jobs=threads, verbosity=-1)
+    model.fit(x_train, y_train)
+    model.booster_.save_model(str(path))
+    return model.booster_.predict(x_cal, num_threads=threads)
+
+
 def fit_predict(
     train: pl.DataFrame, calibration: pl.DataFrame, config: dict, output: Path
 ) -> tuple[pl.DataFrame, dict]:
@@ -80,8 +91,5 @@ def fit_predict(
     del b0
 
     print("B1: LightGBM", flush=True)
-    b1 = LGBMClassifier(**common, verbosity=-1)
-    b1.fit(x_train, y_train)
-    b1.booster_.save_model(str(output / "B1.txt"))
-    scores = b1.booster_.predict(x_cal, num_threads=common["n_jobs"])
+    scores = fit_lightgbm(x_train, y_train, x_cal, config, output / "B1.txt")
     return predictions.with_columns(pl.Series("B1", scores)), encoder

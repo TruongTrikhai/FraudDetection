@@ -1,11 +1,15 @@
 PYTHON ?= python
 DATA_DIR ?= data/interim
 INPUT_DIR ?= data/raw
-REPORT_DIR ?= artifacts/day-07
+REPORT_DIR ?= artifacts/day-08
 BASELINE_DIR ?=
 
-.PHONY: reproduce reproduce-day06 reproduce-day05 reproduce-day04 reproduce-day03 reproduce-day02
+.PHONY: reproduce reproduce-day07 reproduce-day06 reproduce-day05 reproduce-day04 reproduce-day03 reproduce-day02
 reproduce:
+	"$(PYTHON)" -I -X utf8 -m fraud_detection.day08 --data-dir "$(DATA_DIR)" --input-dir "$(INPUT_DIR)" --report-dir "$(REPORT_DIR)"
+
+reproduce-day07: REPORT_DIR = artifacts/day-07
+reproduce-day07:
 	"$(PYTHON)" -I -X utf8 src/features_offline.py --behavior --data-dir "$(DATA_DIR)" --input-dir "$(INPUT_DIR)" --report-dir "$(REPORT_DIR)"
 
 reproduce-day06: REPORT_DIR = artifacts/day-06

@@ -8,9 +8,17 @@ Các notebook lấy mã từ [TruongTrikhai/FraudDetection](https://github.com/T
 2. Mở notebook riêng tư của dự án. Nếu chạy lần đầu trên tài khoản khác, nhập tệp của ngày cần chạy. Bật Internet rồi thêm dữ liệu cuộc thi bằng **Add Data**.
 3. Kiểm tra biến `INPUT` ở ô mã đầu tiên. Thư mục này phải chứa trực tiếp `train_transaction.csv` và `train_identity.csv`. Nếu đường dẫn tự nhận khác với thư mục hiển thị trong Kaggle, sửa `INPUT` theo đường dẫn thật.
 
+## Ngày 8 · Kiểm tra rò rỉ và đóng góp của từng nhóm
+
+Chọn [07_ablation.ipynb](07_ablation.ipynb), dùng CPU rồi **Save Version → Save & Run All**. Bản mẫu dùng `main`. Khi chạy lại một phiên bản cụ thể, đặt `REVISION` bằng mã trong `commit.txt` của lần chạy đó.
+
+Notebook gọi `make reproduce` để kiểm tra 58 cột lịch sử, huấn luyện B2 và ba cấu hình thêm từng nhóm đặc trưng. Lệnh `python -m fraud_detection.day08 --verify-only` nạp lại các mô hình, kiểm tra xác suất, quyết định và chỉ số. Đọc [báo cáo từng phần](../reports/day-08/README.md) và hai tệp `README.md`, `ablation.png` trong Output.
+
+Giữ riêng `models/`, `design.json`, `metrics.json` và `calibration_predictions.parquet`. Khi tải về, giữ nguyên cấu trúc thư mục cùng `commit.txt`, `requirements.lock` và `config.yaml`.
+
 ## Ngày 7 · Mức chênh lệch và bối cảnh
 
-Chọn [06_deviation_context.ipynb](06_deviation_context.ipynb), dùng CPU rồi **Save Version → Save & Run All**. Bản mẫu dùng `main`. Khi tái lập, gán `REVISION` bằng mã trong `commit.txt` của lần chạy cần kiểm tra.
+Chọn [06_deviation_context.ipynb](06_deviation_context.ipynb), dùng CPU rồi **Save Version → Save & Run All**. Bản mẫu đã cố định mã nguồn ở `1f32758`. Trên nhánh hiện tại dùng `make reproduce-day07`.
 
 Notebook gọi `make reproduce` để tạo bảng gồm 58 đặc trưng và hai khóa ghép. Lệnh `src/features_offline.py --behavior --verify-only` kiểm tra lại từng cột. Xem [danh mục và cách tính](../reports/day-07/README.md), `README.md` và `behavior_coverage.png` trong Output.
 
@@ -75,4 +83,4 @@ Biến `REVISION` đã được đặt theo [commit xử lý dữ liệu Ngày 1
 
 Giữ Output ở chế độ riêng tư. Nếu tải về máy, đặt Parquet cùng tệp mã băm vào `data/interim/`, các tệp còn lại vào `artifacts/`. Tránh ghi đè cấu hình gốc của dự án.
 
-[Báo cáo Ngày 1](../reports/day-01/README.md) · [Báo cáo Ngày 2](../reports/day-02/README.md) · [Báo cáo Ngày 3](../reports/day-03/README.md) · [Báo cáo Ngày 4](../reports/day-04/README.md) · [Báo cáo Ngày 5](../reports/day-05/README.md) · [Báo cáo Ngày 6](../reports/day-06/README.md) · [Báo cáo Ngày 7](../reports/day-07/README.md) · [Trang dự án](../README.md)
+[Báo cáo Ngày 1](../reports/day-01/README.md) · [Báo cáo Ngày 2](../reports/day-02/README.md) · [Báo cáo Ngày 3](../reports/day-03/README.md) · [Báo cáo Ngày 4](../reports/day-04/README.md) · [Báo cáo Ngày 5](../reports/day-05/README.md) · [Báo cáo Ngày 6](../reports/day-06/README.md) · [Báo cáo Ngày 7](../reports/day-07/README.md) · [Báo cáo Ngày 8](../reports/day-08/README.md) · [Trang dự án](../README.md)

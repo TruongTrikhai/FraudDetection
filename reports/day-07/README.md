@@ -79,8 +79,8 @@ Từ thư mục dự án, dùng hai CSV huấn luyện IEEE-CIS trong `data/raw/
 
 | Việc | Lệnh hoặc hướng dẫn |
 | --- | --- |
-| Tạo lại trên Linux | `uv run --locked make reproduce` |
-| Tạo lại trên Windows có MinGW | `uv run --locked mingw32-make reproduce` |
+| Tạo lại trên Linux | `uv run --locked make reproduce-day07` |
+| Tạo lại trên Windows có MinGW | `uv run --locked mingw32-make reproduce-day07` |
 | Dùng Python trực tiếp | `uv run --locked python -X utf8 src/features_offline.py --behavior` |
 | Đối chiếu lại mà không ghi đè | `uv run --locked python -X utf8 src/features_offline.py --behavior --verify-only` |
 | Chạy trên Kaggle | [Notebook Ngày 7](../../notebooks/06_deviation_context.ipynb) · [Hướng dẫn chạy](../../notebooks/README.md) |
