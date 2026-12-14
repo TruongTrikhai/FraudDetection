@@ -42,7 +42,7 @@ Tỷ lệ gian lận ở Calibration thấp hơn Train khoảng **0,027 điểm 
 
 ## Tái lập và sử dụng kết quả
 
-Từ thư mục dự án đã cài uv, chạy `uv run --locked make reproduce`. Trên máy Windows dùng MinGW, chạy `uv run --locked mingw32-make reproduce`. Lệnh này tái lập luồng dữ liệu đến hết Ngày 2. Có thể chạy [kiểm thử EDA](../../tests/test_eda.py) riêng bằng `uv run --locked pytest -q tests/test_eda.py`.
+Ở commit Ngày 2, dùng `uv run --locked make reproduce`. Trên nhánh hiện tại, chạy `uv run --locked make reproduce-day02` hoặc `uv run --locked mingw32-make reproduce-day02` trên Windows dùng MinGW. Có thể chạy [kiểm thử EDA](../../tests/test_eda.py) riêng bằng `uv run --locked pytest -q tests/test_eda.py`.
 
 Chương trình kiểm tra SHA-256 của `data/interim/merged.parquet`. Nếu chưa có Parquet, chương trình đọc hai CSV huấn luyện trong `data/raw/` và so khớp với mã băm Ngày 1 trước khi tiếp tục.
 

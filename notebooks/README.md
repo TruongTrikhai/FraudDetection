@@ -1,12 +1,18 @@
 # Chạy riêng trên Kaggle
 
-Các notebook lấy mã từ [TruongTrikhai/FraudDetection](https://github.com/TruongTrikhai/FraudDetection) và tạo môi trường riêng theo `uv.lock`. Dùng [00_setup.ipynb](00_setup.ipynb) để kiểm tra bước ghép bảng hoặc [01_eda_oot_split.ipynb](01_eda_oot_split.ipynb) để thực hiện đầy đủ đến hết Ngày 2.
+Các notebook lấy mã từ [TruongTrikhai/FraudDetection](https://github.com/TruongTrikhai/FraudDetection) và tạo môi trường riêng theo `uv.lock`. Mỗi notebook có thể chạy trong phiên mới với hai CSV huấn luyện.
 
 ## Chuẩn bị
 
 1. Đăng nhập và truy cập [IEEE-CIS Fraud Detection](https://www.kaggle.com/competitions/ieee-fraud-detection/data). Xem và chấp nhận điều khoản cuộc thi nếu bạn đồng ý.
 2. Mở notebook riêng tư của dự án. Nếu chạy lần đầu trên tài khoản khác, nhập tệp của ngày cần chạy. Bật Internet rồi thêm dữ liệu cuộc thi bằng **Add Data**.
 3. Kiểm tra biến `INPUT` ở ô mã đầu tiên. Thư mục này phải chứa trực tiếp `train_transaction.csv` và `train_identity.csv`. Nếu đường dẫn tự nhận khác với thư mục hiển thị trong Kaggle, sửa `INPUT` theo đường dẫn thật.
+
+## Ngày 3 · Tạo UID và đo tính nhất quán
+
+Chọn [02_uid_quality.ipynb](02_uid_quality.ipynb), sau đó **Save Version → Save & Run All**. Notebook gọi `make reproduce` để xác minh bảng gốc, tạo lại hoặc kiểm tra phân tập và tạo UID từng dòng. Bản mẫu dùng `main`. Khi chạy lại, đặt `REVISION` bằng mã đã lưu trong `commit.txt`.
+
+Trong Output, xem `README.md`, `uid_quality.json` và biểu đồ `uid_quality.png`. Tệp `data/interim/uid_index.parquet` chỉ chứa ID giao dịch, thời điểm và UID. Giữ toàn bộ tệp này riêng tư. Dùng `.sha256` đi kèm để kiểm tra bản tải về trước khi ghép với dữ liệu Ngày 2.
 
 ## Ngày 2 · Chia theo thời gian và xem EDA
 
@@ -16,7 +22,7 @@ Kiểm tra bảng số lượng, thời gian giả lập, tỷ lệ gian lận v
 
 - `data/interim/split_index.parquet` ghi tập của mỗi giao dịch theo thứ tự thời gian. Tệp `.sha256` đi kèm dùng để kiểm tra bản tải về.
 - `eda.json` lưu thống kê trước khi làm tròn và mã băm của cả hai tệp Parquet.
-- `commit.txt`, `requirements.lock` và `config.yaml` ghi nhận mã nguồn, môi trường và cấu hình. Để chạy lại chính xác, đặt `REVISION` bằng mã trong `commit.txt`. Bản mẫu trong repo mặc định lấy `main`.
+- `commit.txt`, `requirements.lock` và `config.yaml` ghi nhận mã nguồn, môi trường và cấu hình. Notebook Ngày 2 đã cố định mã nguồn ở `ea29574`. Trên nhánh hiện tại dùng `make reproduce-day02` để tạo lại báo cáo này.
 
 Giữ Output riêng tư. Khi đối chiếu với máy cá nhân, đặt kết quả tải về ở thư mục riêng trong `artifacts/` và so sánh mã băm trước khi sử dụng.
 
@@ -37,4 +43,4 @@ Biến `REVISION` đã được đặt theo [commit xử lý dữ liệu Ngày 1
 
 Giữ Output ở chế độ riêng tư. Nếu tải về máy, đặt Parquet cùng tệp mã băm vào `data/interim/`, các tệp còn lại vào `artifacts/`. Tránh ghi đè cấu hình gốc của dự án.
 
-[Báo cáo Ngày 1](../reports/day-01/README.md) · [Báo cáo Ngày 2](../reports/day-02/README.md) · [Trang dự án](../README.md)
+[Báo cáo Ngày 1](../reports/day-01/README.md) · [Báo cáo Ngày 2](../reports/day-02/README.md) · [Báo cáo Ngày 3](../reports/day-03/README.md) · [Trang dự án](../README.md)

@@ -2,7 +2,7 @@
 
 [![Python CI](https://github.com/TruongTrikhai/FraudDetection/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TruongTrikhai/FraudDetection/actions/workflows/ci.yml)
 
-Dự án phát hiện gian lận trên giao dịch IEEE-CIS. Mục tiêu là so sánh chi phí bỏ sót gian lận và chặn nhầm giao dịch hợp lệ. **Ngày 2** đã chia dữ liệu theo thời gian và kiểm tra thay đổi phân bố giữa các tập.
+Dự án phát hiện gian lận trên giao dịch IEEE-CIS. Mục tiêu là so sánh chi phí bỏ sót gian lận và chặn nhầm giao dịch hợp lệ. **Ngày 3** đã xây dựng UID để nhóm lịch sử giao dịch và kiểm tra tính nhất quán của khóa.
 
 ## Tiến độ
 
@@ -10,6 +10,7 @@ Dự án phát hiện gian lận trên giao dịch IEEE-CIS. Mục tiêu là so 
 | --- | --- | --- |
 | Ngày 1 | [Khung dự án, cấu hình, CI, ghép dữ liệu và notebook](reports/day-01/README.md) | CI đạt. Đã kiểm tra SHA-256 trên Kaggle và bản tải về |
 | Ngày 2 | [Phân tập theo thời gian và EDA](reports/day-02/README.md) | Đúng 70/10/20, không chồng lấn. Calibration có 2.061 ca gian lận |
+| Ngày 3 | [Tạo UID và kiểm tra chất lượng](reports/day-03/README.md) | Độ phủ 88,45% trên Train và Calibration. Đã kiểm tra độc lập với dữ liệu tương lai |
 
 Mỗi ngày có một báo cáo tại `reports/day-XX/README.md`. Mỗi phần được cập nhật ngay khi hoàn thành, kèm tệp đã tạo, cách kiểm tra, kết quả và việc còn chờ.
 
@@ -17,7 +18,9 @@ Mỗi ngày có một báo cáo tại `reports/day-XX/README.md`. Mỗi phần �
 
 [Notebook Kaggle](notebooks/00_setup.ipynb) gọi [mã xử lý bằng Polars](src/fraud_detection/ingest.py) để ghép `train_transaction.csv` với `train_identity.csv` theo `TransactionID`. Mỗi giao dịch được giữ lại kể cả khi thiếu thông tin định danh. Đầu ra là `data/interim/merged.parquet` và mã SHA-256 để so sánh giữa các lần chạy.
 
-[Notebook Ngày 2](notebooks/01_eda_oot_split.ipynb) chạy `make reproduce` để tạo `data/interim/split_index.parquet` và báo cáo EDA, sau đó vẽ biểu đồ. Các giao dịch cùng giây luôn thuộc cùng một tập. Mốc ngày trên báo cáo là thời gian giả lập.
+[Notebook Ngày 2](notebooks/01_eda_oot_split.ipynb) tạo `data/interim/split_index.parquet` và báo cáo EDA, sau đó vẽ biểu đồ. Các giao dịch cùng giây luôn thuộc cùng một tập. Mốc ngày trên báo cáo là thời gian giả lập.
+
+[Notebook Ngày 3](notebooks/02_uid_quality.ipynb) tạo `data/interim/uid_index.parquet` theo từng giao dịch, kiểm tra số lần xuất hiện của UID và so sánh thuộc tính thẻ, địa chỉ trên Train và Calibration.
 
 Xem [hướng dẫn chạy riêng trên Kaggle](notebooks/README.md) để thêm dữ liệu cuộc thi, chạy lại và lưu Output. GitHub chỉ nhận mã nguồn, cấu hình và tài liệu. Không đưa dữ liệu thi hoặc tệp Parquet lên repo.
 
@@ -40,7 +43,7 @@ uv run --locked ruff format --check .
 uv run --locked pytest
 ```
 
-Nếu đã có Parquet Ngày 1 trong `data/interim/` hoặc hai CSV huấn luyện trong `data/raw/`, chạy `uv run --locked make reproduce`. Trên Windows có MinGW, dùng `uv run --locked mingw32-make reproduce`. Xem kết quả trong `artifacts/day-02/README.md`. Lệnh hiện tái lập đến hết Ngày 2.
+Nếu đã có Parquet Ngày 1 trong `data/interim/` hoặc hai CSV huấn luyện trong `data/raw/`, chạy `uv run --locked make reproduce`. Trên Windows có MinGW, dùng `uv run --locked mingw32-make reproduce`. Lệnh tạo các bảng đến Ngày 3 và ghi báo cáo UID vào `artifacts/day-03/README.md`. Để chạy riêng EDA Ngày 2, thay `reproduce` bằng `reproduce-day02`.
 
 ## Cấu trúc dự án
 
@@ -48,11 +51,15 @@ Nếu đã có Parquet Ngày 1 trong `data/interim/` hoặc hai CSV huấn luy�
 | --- | --- |
 | [config.yaml](config.yaml) | Seed, tỷ lệ chia theo thời gian, chi phí và độ trễ nhãn |
 | [src/fraud_detection/](src/fraud_detection/) | Mã dùng chung giữa máy cá nhân và Kaggle |
-| [tests/](tests/) | Kiểm thử cấu hình, phép ghép, phân tập, EDA và khả năng tái lập |
+| [tests/](tests/) | Kiểm thử cấu hình, phép ghép, phân tập, EDA, UID và rò rỉ thời gian |
 | [notebooks/](notebooks/) | Notebook điều phối và hướng dẫn Kaggle |
 | [reports/](reports/) | Báo cáo theo ngày và từng phần |
 | `data/`, `artifacts/` | Dữ liệu và tệp kết quả lưu riêng |
 | `app/` | Dành cho giai đoạn triển khai dịch vụ |
+
+## Giới hạn của UID
+
+UID ghép từ `card1`, `addr1` và `TransactionDT // 86400 - D1` chỉ là khóa gần đúng cho lịch sử giao dịch. [Kiểm tra Ngày 3](reports/day-03/README.md) cho thấy 2.736 trong 69.057 UID lặp (3,96%) có ít nhất một thuộc tính khác nhau giữa các giao dịch. Chưa có mã khách hàng chuẩn để kết luận những trường hợp này là gộp nhầm. Phải giữ riêng các giao dịch thiếu UID khi tính lịch sử.
 
 ## Quy ước đánh giá
 

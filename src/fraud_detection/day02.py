@@ -18,7 +18,7 @@ def sha256(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def reproduce(config: dict, data_dir: Path, input_dir: Path, report_dir: Path) -> dict:
+def ensure_merged(config: dict, data_dir: Path, input_dir: Path) -> Path:
     """Reuse a verified Parquet or rebuild it from the competition in a fresh Kaggle session."""
     merged = data_dir / "merged.parquet"
     expected = config["merged_sha256"]
@@ -26,7 +26,12 @@ def reproduce(config: dict, data_dir: Path, input_dir: Path, report_dir: Path) -
         build_parquet(input_dir, merged, expected_sha256=expected)
     if sha256(merged) != expected:
         raise ValueError("Unexpected merged.parquet SHA-256. Check the Day 1 data and config.")
+    return merged
 
+
+def reproduce(config: dict, data_dir: Path, input_dir: Path, report_dir: Path) -> dict:
+    merged = ensure_merged(config, data_dir, input_dir)
+    expected = config["merged_sha256"]
     data = pl.read_parquet(merged, columns=EDA_COLUMNS)
     index = temporal_split(data, config)
     slices = summarize(data, index, config["min_frauds_per_split"])
