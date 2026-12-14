@@ -53,6 +53,14 @@ def load_config(path: Path | str = "config.yaml") -> dict:
     if type(baseline["n_jobs"]) is not int or baseline["n_jobs"] < 1:
         raise ValueError("baseline.n_jobs must be a positive integer")
 
+    bootstrap = config.get("bootstrap")
+    _check_numbers(bootstrap, {"block_seconds", "resamples", "confidence"}, "bootstrap")
+    for key, minimum in (("block_seconds", 1), ("resamples", 2)):
+        if type(bootstrap[key]) is not int or bootstrap[key] < minimum:
+            raise ValueError(f"bootstrap.{key} must be an integer >= {minimum}")
+    if not 0 < bootstrap["confidence"] < 1:
+        raise ValueError("bootstrap.confidence must be in (0, 1)")
+
     _check_numbers(config.get("split"), SPLITS, "split")
     ratios = config["split"].values()
     if min(ratios) <= 0 or not math.isclose(sum(ratios), 1.0):

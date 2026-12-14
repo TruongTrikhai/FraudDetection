@@ -18,6 +18,12 @@ baseline:
   max_fpr: 0.01
   n_jobs: 4
 
+# Ngày 5. Lấy mẫu cặp trên từng khối thời gian của Calibration.
+bootstrap:
+  block_seconds: 86400
+  resamples: 5000
+  confidence: 0.95
+
 # A là TransactionAmt, đơn vị USD. Dự đoán đúng có chi phí bằng 0.
 cost_matrix:
   true_positive: 0.0

@@ -27,22 +27,34 @@ def _scores(y_true, y_score) -> tuple[np.ndarray, np.ndarray]:
     return labels, scores
 
 
+def action_costs(y_true, amounts, cost_matrix: dict) -> tuple[np.ndarray, np.ndarray]:
+    """Return the cost of approving and blocking each transaction, respectively."""
+    y = _binary(y_true, "y_true")
+    a = np.asarray(amounts, dtype=np.float64)
+    if a.shape != y.shape:
+        raise ValueError("Lengths of labels and amounts must match")
+    if not np.isfinite(a).all() or (a < 0).any():
+        raise ValueError("Transaction amounts must be finite and non-negative")
+    cm = cost_matrix
+    approve = np.where(y, cm["false_negative_amount_rate"] * a, cm["true_negative"])
+    block = np.where(
+        y, cm["true_positive"], cm["false_positive_base"] + cm["false_positive_amount_rate"] * a
+    )
+    return approve, block
+
+
 def cost_breakdown(y_true, blocked, amounts, cost_matrix: dict) -> dict:
     """Use positive=fraud, blocked=True. Accumulate in float64 without per-row rounding."""
     y = _binary(y_true, "y_true")
     block = _binary(blocked, "blocked")
-    a = np.asarray(amounts, dtype=np.float64)
-    if block.shape != y.shape or a.shape != y.shape:
-        raise ValueError("Lengths of labels, decisions and amounts must match")
-    if not np.isfinite(a).all() or (a < 0).any():
-        raise ValueError("Transaction amounts must be finite and non-negative")
-    fp, fn = ~y & block, y & ~block
-    cm = cost_matrix
+    if block.shape != y.shape:
+        raise ValueError("Lengths of labels and decisions must match")
+    approve_cost, block_cost = action_costs(y, amounts, cost_matrix)
     parts = {
-        "fp": float((cm["false_positive_base"] + cm["false_positive_amount_rate"] * a[fp]).sum()),
-        "fn": float(cm["false_negative_amount_rate"] * a[fn].sum()),
-        "tp": float(cm["true_positive"] * np.count_nonzero(y & block)),
-        "tn": float(cm["true_negative"] * np.count_nonzero(~y & ~block)),
+        "fp": float(block_cost[~y & block].sum()),
+        "fn": float(approve_cost[y & ~block].sum()),
+        "tp": float(block_cost[y & block].sum()),
+        "tn": float(approve_cost[~y & ~block].sum()),
     }
     return {**parts, "total": sum(parts.values())}
 

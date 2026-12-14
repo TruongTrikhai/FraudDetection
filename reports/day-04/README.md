@@ -61,9 +61,9 @@ Từ thư mục gốc, cần hai CSV huấn luyện IEEE-CIS trong `data/raw/` h
 
 | Môi trường | Lệnh tạo lại bảng B0/B1 |
 | --- | --- |
-| Môi trường Python đã cài theo khóa phiên bản | `make reproduce` |
-| Linux dùng uv | `uv run --locked make reproduce` |
-| Windows dùng uv và MinGW | `uv run --locked mingw32-make reproduce` |
+| Môi trường Python đã cài theo khóa phiên bản | `make reproduce-day04` |
+| Linux dùng uv | `uv run --locked make reproduce-day04` |
+| Windows dùng uv và MinGW | `uv run --locked mingw32-make reproduce-day04` |
 
 [Notebook Ngày 4](../../notebooks/03_baselines.ipynb) gọi cùng [quy trình](../../src/fraud_detection/day04.py) trên Kaggle, lưu commit, cấu hình, môi trường và biểu đồ `baselines.png`. Xem [hướng dẫn Kaggle](../../notebooks/README.md).
 

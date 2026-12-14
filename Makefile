@@ -1,11 +1,17 @@
 PYTHON ?= python
 DATA_DIR ?= data/interim
 INPUT_DIR ?= data/raw
-REPORT_DIR ?= artifacts/day-04
+REPORT_DIR ?= artifacts/day-05
+BASELINE_DIR ?=
 
-.PHONY: reproduce reproduce-day03 reproduce-day02
-# Train on Train and evaluate only on Calibration.
+.PHONY: reproduce reproduce-day04 reproduce-day03 reproduce-day02
+# Omit BASELINE_DIR to rebuild B0/B1, or supply a verified Day 4 output directory.
 reproduce:
+	"$(PYTHON)" -I -X utf8 -m fraud_detection.day05 --data-dir "$(DATA_DIR)" --input-dir "$(INPUT_DIR)" --report-dir "$(REPORT_DIR)" $(if $(BASELINE_DIR),--baseline-dir "$(BASELINE_DIR)")
+
+# Train on Train and evaluate only on Calibration.
+reproduce-day04: REPORT_DIR = artifacts/day-04
+reproduce-day04:
 	"$(PYTHON)" -I -X utf8 -m fraud_detection.day04 --data-dir "$(DATA_DIR)" --input-dir "$(INPUT_DIR)" --report-dir "$(REPORT_DIR)"
 
 reproduce-day03: REPORT_DIR = artifacts/day-03
