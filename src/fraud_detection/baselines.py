@@ -14,25 +14,29 @@ PREDICTION_KEYS = [*KEYS, "TransactionAmt", "isFraud"]
 MODELS = {"B0": "XGBoost", "B1": "LightGBM"}
 
 
+def read_slice(merged: Path, index: pl.DataFrame, name: str) -> pl.DataFrame:
+    """Read one development range so tuning can finish before loading Calibration."""
+    if name not in {"train", "calibration"}:
+        raise ValueError("Only Train and Calibration are development data")
+    validate_split(index, index.height)
+    expected = index.filter(pl.col("split") == name).select(KEYS)
+    start, end = expected["TransactionDT"][0], expected["TransactionDT"][-1]
+    part = (
+        pl.scan_parquet(merged)
+        .filter(pl.col("TransactionDT").is_between(start, end))
+        .sort(KEYS)
+        .collect()
+    )
+    if not part.select(KEYS).equals(expected):
+        raise ValueError(f"{name} keys do not match split_index")
+    if set(part["isFraud"].unique().to_list()) != {0, 1}:
+        raise ValueError(f"{name} must have both classes and no missing labels")
+    return part
+
+
 def read_development(merged: Path, index: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Select only the chronological Train and Calibration ranges, before encoding anything."""
-    validate_split(index, index.height)
-    parts = []
-    for name in ("train", "calibration"):
-        expected = index.filter(pl.col("split") == name).select(KEYS)
-        start, end = expected["TransactionDT"][0], expected["TransactionDT"][-1]
-        part = (
-            pl.scan_parquet(merged)
-            .filter(pl.col("TransactionDT").is_between(start, end))
-            .sort(KEYS)
-            .collect()
-        )
-        if not part.select(KEYS).equals(expected):
-            raise ValueError(f"{name} keys do not match split_index")
-        if set(part["isFraud"].unique().to_list()) != {0, 1}:
-            raise ValueError(f"{name} must have both classes and no missing labels")
-        parts.append(part)
-    return parts[0], parts[1]
+    return read_slice(merged, index, "train"), read_slice(merged, index, "calibration")
 
 
 def fit_encoder(train: pl.DataFrame) -> dict:

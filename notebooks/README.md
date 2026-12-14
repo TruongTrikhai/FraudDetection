@@ -8,9 +8,17 @@ Các notebook lấy mã từ [TruongTrikhai/FraudDetection](https://github.com/T
 2. Mở notebook riêng tư của dự án. Nếu chạy lần đầu trên tài khoản khác, nhập tệp của ngày cần chạy. Bật Internet rồi thêm dữ liệu cuộc thi bằng **Add Data**.
 3. Kiểm tra biến `INPUT` ở ô mã đầu tiên. Thư mục này phải chứa trực tiếp `train_transaction.csv` và `train_identity.csv`. Nếu đường dẫn tự nhận khác với thư mục hiển thị trong Kaggle, sửa `INPUT` theo đường dẫn thật.
 
+## Ngày 9 · Optuna và chọn mô hình
+
+Chọn [08_tuning.ipynb](08_tuning.ipynb), dùng CPU và **Save Version → Save & Run All**. Bản mẫu dùng `main`. Để chạy đúng một phiên bản cũ, đặt `REVISION` bằng mã trong `commit.txt` của phiên bản đó.
+
+Notebook gọi `make reproduce` cho hai đợt Optuna, mỗi đợt 30 lần thử. Mốc B2 chạy riêng. Đợt hai mở lại `study.sqlite3` của đợt một. Nếu chạy tiếp trong phiên khác, chép tệp SQLite đã lưu từ cùng cấu hình vào thư mục `WORK` trước ô huấn luyện. Lệnh `python -m fraud_detection.day09 --verify-only` kiểm tra mô hình, bảng xếp hạng và các quyết định trên Calibration.
+
+Đọc [báo cáo từng phần](../reports/day-09/README.md), `README.md` và `tuning.png`. Giữ riêng toàn bộ Output, gồm cả `locked_params.json`, `study.sqlite3`, `mlruns.zip`, `models/`, `encoder.json`, `calibration_predictions.parquet`, `metrics.json`, `commit.txt`, `requirements.lock` và `config.yaml`.
+
 ## Ngày 8 · Kiểm tra rò rỉ và đóng góp của từng nhóm
 
-Chọn [07_ablation.ipynb](07_ablation.ipynb), dùng CPU rồi **Save Version → Save & Run All**. Bản mẫu dùng `main`. Khi chạy lại một phiên bản cụ thể, đặt `REVISION` bằng mã trong `commit.txt` của lần chạy đó.
+Chọn [07_ablation.ipynb](07_ablation.ipynb), dùng CPU rồi **Save Version → Save & Run All**. Bản mẫu đã cố định theo [commit Ngày 8](https://github.com/TruongTrikhai/FraudDetection/commit/b7abc7edc144dbc52f031f5af8ba1e8aa991a294).
 
 Notebook gọi `make reproduce` để kiểm tra 58 cột lịch sử, huấn luyện B2 và ba cấu hình thêm từng nhóm đặc trưng. Lệnh `python -m fraud_detection.day08 --verify-only` nạp lại các mô hình, kiểm tra xác suất, quyết định và chỉ số. Đọc [báo cáo từng phần](../reports/day-08/README.md) và hai tệp `README.md`, `ablation.png` trong Output.
 
@@ -83,4 +91,4 @@ Biến `REVISION` đã được đặt theo [commit xử lý dữ liệu Ngày 1
 
 Giữ Output ở chế độ riêng tư. Nếu tải về máy, đặt Parquet cùng tệp mã băm vào `data/interim/`, các tệp còn lại vào `artifacts/`. Tránh ghi đè cấu hình gốc của dự án.
 
-[Báo cáo Ngày 1](../reports/day-01/README.md) · [Báo cáo Ngày 2](../reports/day-02/README.md) · [Báo cáo Ngày 3](../reports/day-03/README.md) · [Báo cáo Ngày 4](../reports/day-04/README.md) · [Báo cáo Ngày 5](../reports/day-05/README.md) · [Báo cáo Ngày 6](../reports/day-06/README.md) · [Báo cáo Ngày 7](../reports/day-07/README.md) · [Báo cáo Ngày 8](../reports/day-08/README.md) · [Trang dự án](../README.md)
+[Báo cáo Ngày 1](../reports/day-01/README.md) · [Báo cáo Ngày 2](../reports/day-02/README.md) · [Báo cáo Ngày 3](../reports/day-03/README.md) · [Báo cáo Ngày 4](../reports/day-04/README.md) · [Báo cáo Ngày 5](../reports/day-05/README.md) · [Báo cáo Ngày 6](../reports/day-06/README.md) · [Báo cáo Ngày 7](../reports/day-07/README.md) · [Báo cáo Ngày 8](../reports/day-08/README.md) · [Báo cáo Ngày 9](../reports/day-09/README.md) · [Trang dự án](../README.md)

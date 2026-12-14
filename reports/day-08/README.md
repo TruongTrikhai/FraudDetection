@@ -63,8 +63,8 @@ Khi dùng chung ngưỡng, cả ba phương án vẫn tốn hơn B2. [Block boot
 | Việc | Lệnh hoặc hướng dẫn |
 | --- | --- |
 | Kiểm thử hai phần | `uv run --locked pytest -q tests/test_leakage.py tests/test_ablation.py` |
-| Chạy từ đầu trên Linux | `uv run --locked make reproduce` |
-| Chạy từ đầu trên Windows có MinGW | `uv run --locked mingw32-make reproduce` |
+| Chạy từ đầu trên Linux | `uv run --locked make reproduce-day08` |
+| Chạy từ đầu trên Windows có MinGW | `uv run --locked mingw32-make reproduce-day08` |
 | Nạp lại mô hình, kiểm tra dự đoán và chỉ số | `uv run --locked python -X utf8 -m fraud_detection.day08 --verify-only` |
 | Chạy trên Kaggle | [Notebook Ngày 8](../../notebooks/07_ablation.ipynb) · [Hướng dẫn](../../notebooks/README.md) |
 
