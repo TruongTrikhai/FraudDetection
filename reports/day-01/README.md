@@ -7,8 +7,8 @@
 | Khung dự án | Đạt trên máy cá nhân | [Cài đặt và pre-commit](#khung-dự-án) |
 | Cấu hình | Đạt kiểm thử | [Giả định và kiểm tra đầu vào](#cấu-hình-thí-nghiệm) |
 | CI | [![Python CI](https://github.com/TruongTrikhai/FraudDetection/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TruongTrikhai/FraudDetection/actions/workflows/ci.yml) | [Quy trình kiểm tra](#github-actions) |
-| Ghép dữ liệu | Đạt trên dữ liệu giả lập | [Kiểu dữ liệu và kiểm tra Parquet](#ghép-dữ-liệu-và-ghi-parquet) |
-| Notebook | Đã thử bằng Jupyter trên máy. Chờ chạy trên Kaggle | [Kết quả và điều kiện hoàn thành](#notebook-kaggle) |
+| Ghép dữ liệu | Đạt trên dữ liệu giả lập và IEEE-CIS | [Kiểu dữ liệu và kiểm tra Parquet](#ghép-dữ-liệu-và-ghi-parquet) |
+| Notebook | Hoàn tất trên Kaggle | [Kết quả và kiểm tra tái lập](#notebook-kaggle) |
 
 ## Khung dự án
 
@@ -37,7 +37,7 @@ Với giá trị giao dịch `A`, giả định chi phí bỏ sót là `A`, chi 
 
 ## GitHub Actions
 
-**Đã chạy các lệnh kiểm tra trên Windows.** [Workflow](../../.github/workflows/ci.yml) chạy trên Ubuntu khi có push hoặc pull request. Bộ kiểm thử tự tạo dữ liệu, nên CI không cần tài khoản Kaggle.
+**Đã đạt trên Windows và [GitHub Actions trên Ubuntu](https://github.com/TruongTrikhai/FraudDetection/actions/runs/49226986674).** [Workflow](../../.github/workflows/ci.yml) chạy khi có push hoặc pull request. Bộ kiểm thử tự tạo dữ liệu, nên CI không cần tài khoản Kaggle.
 
 Đã đọc được cấu hình YAML và chạy thành công các lệnh tương ứng ở máy cá nhân.
 
@@ -71,7 +71,7 @@ $hash = (Get-FileHash -Algorithm SHA256 data/interim/merged.parquet).Hash.ToLowe
 uv run --locked python -m fraud_detection.ingest --expected-sha256 $hash
 ```
 
-Chưa xác nhận đầu ra trên dữ liệu thi thật. Bước này chưa chia theo thời gian, chưa huấn luyện hay đánh giá mô hình.
+Đã tải Parquet từ Kaggle và kiểm tra độc lập trên máy. Tất cả khóa giao dịch đều duy nhất, không rỗng. Kiểu của khóa, thời điểm, số tiền, nhãn, sản phẩm và thiết bị khớp bảng trên. Bước này chưa chia theo thời gian, chưa huấn luyện hay đánh giá mô hình.
 
 ## Notebook Kaggle
 
@@ -79,4 +79,14 @@ Chưa xác nhận đầu ra trên dữ liệu thi thật. Bước này chưa chi
 
 Lần chạy thử đầu tiên tạo `requirements.lock` rỗng vì Jupyter có môi trường Python riêng. Đã sửa lệnh lấy phiên bản để chỉ rõ `.venv` của dự án, thêm kiểm tra Polars và PyYAML, rồi chạy lại thành công.
 
-**Điều kiện chuyển sang Ngày 2** gồm CI thành công và một lần [xác minh trên Kaggle](../../notebooks/README.md) với dữ liệu IEEE-CIS thật. Cần lưu mã commit và SHA-256 của lần chạy đó. Hiện còn thiếu kết quả từ Kaggle.
+**Kết quả trên Kaggle.** Đã gắn nguồn cuộc thi IEEE-CIS và chạy trên CPU. Mỗi phiên dùng hai tiến trình độc lập tạo Parquet. Các phiên chạy đều cho cùng SHA-256, kể cả khi tải tệp về máy và tính lại mã băm. Đã đối chiếu `config.yaml`, `commit.txt` và phiên bản thư viện với môi trường của dự án.
+
+Python hệ thống của Kaggle từng báo thiếu `wrapt` khi khởi động tiến trình. Bản cuối dùng Python do uv quản lý theo `.python-version` của repo. Nhật ký không còn lỗi này và mã băm giữ nguyên. Notebook tự ghi `README.md` vào Output cùng các tệp dữ liệu để mỗi phiên có báo cáo riêng.
+
+| Bằng chứng tái lập | Giá trị |
+| --- | --- |
+| Mã nguồn nạp dữ liệu | [`6a5e142`](https://github.com/TruongTrikhai/FraudDetection/commit/6a5e142b59f44b6086eaf3f719a923ad920a9cdb) |
+| Tệp đầu ra | `data/interim/merged.parquet` |
+| SHA-256 | `66b879814c95bccd96d0877778e5139ca2f5b1e7fe7f19033ef704e7cb3d4bf6` |
+
+**Ngày 1 đã đạt tiêu chí hoàn thành.** [Hướng dẫn chạy lại trên Kaggle](../../notebooks/README.md) mô tả cách kiểm tra với cùng dữ liệu và mã nguồn. Ngày 2 sẽ chia dữ liệu theo thời gian.
