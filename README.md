@@ -2,7 +2,7 @@
 
 [![Python CI](https://github.com/TruongTrikhai/FraudDetection/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TruongTrikhai/FraudDetection/actions/workflows/ci.yml)
 
-Dự án phát hiện gian lận trên giao dịch IEEE-CIS. Mục tiêu là so sánh chi phí bỏ sót gian lận và chặn nhầm giao dịch hợp lệ. **Ngày 3** đã xây dựng UID để nhóm lịch sử giao dịch và kiểm tra tính nhất quán của khóa.
+Dự án phát hiện gian lận trên giao dịch IEEE-CIS. Mục tiêu là so sánh chi phí bỏ sót gian lận và chặn nhầm giao dịch hợp lệ. **Ngày 4** đã so sánh XGBoost và LightGBM trên Calibration với cùng đặc trưng gốc.
 
 ## Tiến độ
 
@@ -11,6 +11,7 @@ Dự án phát hiện gian lận trên giao dịch IEEE-CIS. Mục tiêu là so 
 | Ngày 1 | [Khung dự án, cấu hình, CI, ghép dữ liệu và notebook](reports/day-01/README.md) | CI đạt. Đã kiểm tra SHA-256 trên Kaggle và bản tải về |
 | Ngày 2 | [Phân tập theo thời gian và EDA](reports/day-02/README.md) | Đúng 70/10/20, không chồng lấn. Calibration có 2.061 ca gian lận |
 | Ngày 3 | [Tạo UID và kiểm tra chất lượng](reports/day-03/README.md) | Độ phủ 88,45% trên Train và Calibration. Đã kiểm tra độc lập với dữ liệu tương lai |
+| Ngày 4 | [Hàm đánh giá và hai mô hình cơ sở B0/B1](reports/day-04/README.md) | Đã đánh giá 59.054 giao dịch Calibration và kiểm tra lại từ tệp dự đoán |
 
 Mỗi ngày có một báo cáo tại `reports/day-XX/README.md`. Mỗi phần được cập nhật ngay khi hoàn thành, kèm tệp đã tạo, cách kiểm tra, kết quả và việc còn chờ.
 
@@ -21,6 +22,8 @@ Mỗi ngày có một báo cáo tại `reports/day-XX/README.md`. Mỗi phần �
 [Notebook Ngày 2](notebooks/01_eda_oot_split.ipynb) tạo `data/interim/split_index.parquet` và báo cáo EDA, sau đó vẽ biểu đồ. Các giao dịch cùng giây luôn thuộc cùng một tập. Mốc ngày trên báo cáo là thời gian giả lập.
 
 [Notebook Ngày 3](notebooks/02_uid_quality.ipynb) tạo `data/interim/uid_index.parquet` theo từng giao dịch, kiểm tra số lần xuất hiện của UID và so sánh thuộc tính thẻ, địa chỉ trên Train và Calibration.
+
+[Notebook Ngày 4](notebooks/03_baselines.ipynb) huấn luyện B0 và B1 trên Train, tính PR-AUC, recall khi FPR ≤ 1%, Brier và thiệt hại mô phỏng trên Calibration. Cả hai mô hình dùng 432 đặc trưng gốc, chưa dùng UID.
 
 Xem [hướng dẫn chạy riêng trên Kaggle](notebooks/README.md) để thêm dữ liệu cuộc thi, chạy lại và lưu Output. GitHub chỉ nhận mã nguồn, cấu hình và tài liệu. Không đưa dữ liệu thi hoặc tệp Parquet lên repo.
 
@@ -43,7 +46,7 @@ uv run --locked ruff format --check .
 uv run --locked pytest
 ```
 
-Nếu đã có Parquet Ngày 1 trong `data/interim/` hoặc hai CSV huấn luyện trong `data/raw/`, chạy `uv run --locked make reproduce`. Trên Windows có MinGW, dùng `uv run --locked mingw32-make reproduce`. Lệnh tạo các bảng đến Ngày 3 và ghi báo cáo UID vào `artifacts/day-03/README.md`. Để chạy riêng EDA Ngày 2, thay `reproduce` bằng `reproduce-day02`.
+Nếu đã có Parquet Ngày 1 trong `data/interim/` hoặc hai CSV huấn luyện trong `data/raw/`, chạy `uv run --locked make reproduce`. Trên Windows có MinGW, dùng `uv run --locked mingw32-make reproduce`. Lệnh tạo lại bảng B0/B1 và ghi vào `artifacts/day-04/README.md`. Để kiểm tra kết quả đã lưu, chạy `uv run --locked python -X utf8 src/evaluate.py`. Để chạy riêng EDA hoặc kiểm tra UID, thay `reproduce` bằng `reproduce-day02` hoặc `reproduce-day03`.
 
 ## Cấu trúc dự án
 
@@ -51,7 +54,7 @@ Nếu đã có Parquet Ngày 1 trong `data/interim/` hoặc hai CSV huấn luy�
 | --- | --- |
 | [config.yaml](config.yaml) | Seed, tỷ lệ chia theo thời gian, chi phí và độ trễ nhãn |
 | [src/fraud_detection/](src/fraud_detection/) | Mã dùng chung giữa máy cá nhân và Kaggle |
-| [tests/](tests/) | Kiểm thử cấu hình, phép ghép, phân tập, EDA, UID và rò rỉ thời gian |
+| [tests/](tests/) | Kiểm thử cấu hình, ghép bảng, phân tập, EDA, UID, mô hình, phép đo và rò rỉ thời gian |
 | [notebooks/](notebooks/) | Notebook điều phối và hướng dẫn Kaggle |
 | [reports/](reports/) | Báo cáo theo ngày và từng phần |
 | `data/`, `artifacts/` | Dữ liệu và tệp kết quả lưu riêng |
@@ -63,4 +66,6 @@ UID ghép từ `card1`, `addr1` và `TransactionDT // 86400 - D1` chỉ là khó
 
 ## Quy ước đánh giá
 
-Chỉ dùng Train và Calibration để chọn tham số. Tập Test theo thời gian được giữ riêng cho lần đánh giá cuối ở Ngày 13. Chỉ công bố số đo mô hình sau khi tái lập bằng `make reproduce`. Hiện chưa có kết quả mô hình.
+Chỉ dùng Train và Calibration để chọn tham số. Tập Test theo thời gian được giữ riêng cho lần đánh giá cuối ở Ngày 13. Chỉ công bố số đo mô hình sau khi tái lập bằng `make reproduce`.
+
+Trong [bảng đối chiếu Ngày 4](reports/day-04/README.md), tại ngưỡng 0,5, XGBoost phát hiện 838 ca và LightGBM phát hiện 798 ca. LightGBM có tổng thiệt hại mô phỏng thấp hơn 3.183,18 USD do giá trị các giao dịch bị bỏ sót thấp hơn. Đây là kết quả trên Calibration với giả định chi phí trong [config.yaml](config.yaml).

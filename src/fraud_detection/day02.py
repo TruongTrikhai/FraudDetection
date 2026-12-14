@@ -10,7 +10,7 @@ import polars as pl
 from fraud_detection.config import load_config
 from fraud_detection.eda import EDA_COLUMNS, render_report, summarize
 from fraud_detection.ingest import build_parquet
-from fraud_detection.split import temporal_split
+from fraud_detection.split import KEYS, temporal_split
 
 
 def sha256(path: Path) -> str:
@@ -27,6 +27,18 @@ def ensure_merged(config: dict, data_dir: Path, input_dir: Path) -> Path:
     if sha256(merged) != expected:
         raise ValueError("Unexpected merged.parquet SHA-256. Check the Day 1 data and config.")
     return merged
+
+
+def ensure_split(config: dict, keys: pl.DataFrame, data_dir: Path) -> pl.DataFrame:
+    """Reconstruct the fixed chronological assignment from keys only, checking cached rows."""
+    path = data_dir / "split_index.parquet"
+    index = temporal_split(keys.select(KEYS), config)
+    if path.exists():
+        if not pl.read_parquet(path).equals(index):
+            raise ValueError("Existing split_index differs from the configured chronological split")
+    else:
+        index.rechunk().write_parquet(path, compression="zstd", row_group_size=65_536)
+    return index
 
 
 def reproduce(config: dict, data_dir: Path, input_dir: Path, report_dir: Path) -> dict:

@@ -7,8 +7,8 @@ from pathlib import Path
 import polars as pl
 
 from fraud_detection.config import load_config
-from fraud_detection.day02 import ensure_merged, sha256
-from fraud_detection.split import KEYS, temporal_split
+from fraud_detection.day02 import ensure_merged, ensure_split, sha256
+from fraud_detection.split import KEYS
 from fraud_detection.uid import UID_FIELDS, with_uid
 from fraud_detection.uid_quality import CHECK_FIELDS, audit_uids, render_report
 
@@ -19,12 +19,7 @@ def reproduce(config: dict, data_dir: Path, input_dir: Path, report_dir: Path) -
     columns = list(dict.fromkeys([*KEYS, *UID_FIELDS, *CHECK_FIELDS]))
     data = pl.read_parquet(merged, columns=columns)
     index_path = data_dir / "split_index.parquet"
-    index = temporal_split(data.select(KEYS), config)
-    if index_path.exists():
-        if not pl.read_parquet(index_path).equals(index):
-            raise ValueError("Existing split_index differs from the configured chronological split")
-    else:
-        index.rechunk().write_parquet(index_path, compression="zstd", row_group_size=65_536)
+    index = ensure_split(config, data.select(KEYS), data_dir)
 
     tagged = index.select(*KEYS, "split").join(
         with_uid(data), on=KEYS, how="inner", validate="1:1", maintain_order="left"

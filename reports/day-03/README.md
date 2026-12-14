@@ -72,7 +72,7 @@ Sau khi loại trùng giữa các cột, **2.736 UID** có ít nhất một thu�
 
 ## Chạy lại và đối chiếu
 
-Từ thư mục gốc, dùng `uv run --locked make reproduce` hoặc `uv run --locked mingw32-make reproduce` trên Windows dùng MinGW. Lệnh dùng lại `data/interim/merged.parquet` nếu mã băm khớp. Trong phiên mới, [notebook 02_uid_quality](../../notebooks/02_uid_quality.ipynb) chạy từ hai CSV theo [hướng dẫn Kaggle](../../notebooks/README.md).
+Từ thư mục gốc trên nhánh hiện tại, dùng `uv run --locked make reproduce-day03` hoặc `uv run --locked mingw32-make reproduce-day03` trên Windows dùng MinGW. Lệnh dùng lại `data/interim/merged.parquet` nếu mã băm khớp. Trong phiên mới, [notebook 02_uid_quality](../../notebooks/02_uid_quality.ipynb) chạy từ hai CSV theo [hướng dẫn Kaggle](../../notebooks/README.md).
 
 - `data/interim/uid_index.parquet` có một dòng cho mỗi giao dịch, kể cả khi UID trống. Ghép bằng cả `TransactionID` và `TransactionDT`. SHA-256 của tệp là `4c9b2345bc3f96ca2d6a181c900cc4d23813781b84bb39eea468e1346b3b8fd1`.
 - `artifacts/day-03/README.md` và `artifacts/day-03/uid_quality.json` chứa báo cáo lần chạy trên máy. Kaggle ghi các tệp này vào thư mục Output và thêm `uid_quality.png`.

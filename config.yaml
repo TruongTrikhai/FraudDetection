@@ -12,6 +12,12 @@ min_frauds_per_split: 100
 # Dữ liệu đầu vào đã xác minh ở Ngày 1.
 merged_sha256: "66b879814c95bccd96d0877778e5139ca2f5b1e7fe7f19033ef704e7cb3d4bf6"
 
+# Ngày 4. Ngưỡng quyết định và giới hạn FPR là hai phép đo riêng.
+baseline:
+  threshold: 0.5
+  max_fpr: 0.01
+  n_jobs: 4
+
 # A là TransactionAmt, đơn vị USD. Dự đoán đúng có chi phí bằng 0.
 cost_matrix:
   true_positive: 0.0

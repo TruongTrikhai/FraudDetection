@@ -46,6 +46,13 @@ def load_config(path: Path | str = "config.yaml") -> dict:
     if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
         raise ValueError("merged_sha256 must be a lowercase SHA-256 digest")
 
+    baseline = config.get("baseline")
+    _check_numbers(baseline, {"threshold", "max_fpr", "n_jobs"}, "baseline")
+    if baseline["threshold"] > 1 or baseline["max_fpr"] > 1:
+        raise ValueError("baseline threshold and max_fpr must be in [0, 1]")
+    if type(baseline["n_jobs"]) is not int or baseline["n_jobs"] < 1:
+        raise ValueError("baseline.n_jobs must be a positive integer")
+
     _check_numbers(config.get("split"), SPLITS, "split")
     ratios = config["split"].values()
     if min(ratios) <= 0 or not math.isclose(sum(ratios), 1.0):

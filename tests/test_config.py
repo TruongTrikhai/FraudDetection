@@ -31,6 +31,8 @@ def test_experiment_assumptions():
         ("simulated_origin", "not-a-date"),
         ("simulated_origin", "2000-01-01T00:00:00Z"),
         ("merged_sha256", "wrong-hash"),
+        ("baseline", {"threshold": 0.5, "max_fpr": 1.1, "n_jobs": 1}),
+        ("baseline", {"threshold": 0.5, "max_fpr": 0.01, "n_jobs": 0}),
         ("split", {"train": 0.7, "calibration": 0.1, "test": 0.3}),
         ("split", {"train": 0.8, "calibration": 0, "test": 0.2}),
         ("cost_matrix", {}),

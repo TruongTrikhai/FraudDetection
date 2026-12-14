@@ -8,9 +8,17 @@ Các notebook lấy mã từ [TruongTrikhai/FraudDetection](https://github.com/T
 2. Mở notebook riêng tư của dự án. Nếu chạy lần đầu trên tài khoản khác, nhập tệp của ngày cần chạy. Bật Internet rồi thêm dữ liệu cuộc thi bằng **Add Data**.
 3. Kiểm tra biến `INPUT` ở ô mã đầu tiên. Thư mục này phải chứa trực tiếp `train_transaction.csv` và `train_identity.csv`. Nếu đường dẫn tự nhận khác với thư mục hiển thị trong Kaggle, sửa `INPUT` theo đường dẫn thật.
 
+## Ngày 4 · Đánh giá B0 và B1
+
+Chọn [03_baselines.ipynb](03_baselines.ipynb), dùng CPU rồi **Save Version → Save & Run All**. Bản mẫu dùng nhánh `main`. Để chạy lại đúng bản đã lưu, gán `REVISION` bằng mã trong `commit.txt`.
+
+Notebook gọi `make reproduce`, huấn luyện XGBoost và LightGBM trên Train, sau đó dùng `src/evaluate.py` để kiểm tra lại kết quả trên Calibration. Xem [cách đọc các chỉ số](../reports/day-04/README.md) và hai tệp `README.md`, `baselines.png` trong Output. Các điểm tròn trên đường precision–recall thể hiện ngưỡng chặn 0,5.
+
+Giữ riêng `B0.ubj`, `B1.txt`, `features.json`, `calibration_predictions.parquet` và thư mục dữ liệu. Khi tải về, giữ cùng `metrics.json`, `commit.txt`, `requirements.lock` và `config.yaml` để có thể kiểm tra kết quả. Tập Test chưa được dùng để dự đoán hoặc đánh giá.
+
 ## Ngày 3 · Tạo UID và đo tính nhất quán
 
-Chọn [02_uid_quality.ipynb](02_uid_quality.ipynb), sau đó **Save Version → Save & Run All**. Notebook gọi `make reproduce` để xác minh bảng gốc, tạo lại hoặc kiểm tra phân tập và tạo UID từng dòng. Bản mẫu dùng `main`. Khi chạy lại, đặt `REVISION` bằng mã đã lưu trong `commit.txt`.
+Chọn [02_uid_quality.ipynb](02_uid_quality.ipynb), sau đó **Save Version → Save & Run All**. Notebook gọi `make reproduce` tại commit `caa204a` để xác minh bảng gốc, tạo lại hoặc kiểm tra phân tập và tạo UID từng dòng. Trên nhánh hiện tại dùng `make reproduce-day03`.
 
 Trong Output, xem `README.md`, `uid_quality.json` và biểu đồ `uid_quality.png`. Tệp `data/interim/uid_index.parquet` chỉ chứa ID giao dịch, thời điểm và UID. Giữ toàn bộ tệp này riêng tư. Dùng `.sha256` đi kèm để kiểm tra bản tải về trước khi ghép với dữ liệu Ngày 2.
 
@@ -43,4 +51,4 @@ Biến `REVISION` đã được đặt theo [commit xử lý dữ liệu Ngày 1
 
 Giữ Output ở chế độ riêng tư. Nếu tải về máy, đặt Parquet cùng tệp mã băm vào `data/interim/`, các tệp còn lại vào `artifacts/`. Tránh ghi đè cấu hình gốc của dự án.
 
-[Báo cáo Ngày 1](../reports/day-01/README.md) · [Báo cáo Ngày 2](../reports/day-02/README.md) · [Báo cáo Ngày 3](../reports/day-03/README.md) · [Trang dự án](../README.md)
+[Báo cáo Ngày 1](../reports/day-01/README.md) · [Báo cáo Ngày 2](../reports/day-02/README.md) · [Báo cáo Ngày 3](../reports/day-03/README.md) · [Báo cáo Ngày 4](../reports/day-04/README.md) · [Trang dự án](../README.md)
