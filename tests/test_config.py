@@ -26,6 +26,11 @@ def test_experiment_assumptions():
     [
         ("seed", True),
         ("label_delay_days", -1),
+        ("min_frauds_per_split", 0),
+        ("min_frauds_per_split", True),
+        ("simulated_origin", "not-a-date"),
+        ("simulated_origin", "2000-01-01T00:00:00Z"),
+        ("merged_sha256", "wrong-hash"),
         ("split", {"train": 0.7, "calibration": 0.1, "test": 0.3}),
         ("split", {"train": 0.8, "calibration": 0, "test": 0.2}),
         ("cost_matrix", {}),

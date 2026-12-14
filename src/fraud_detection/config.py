@@ -1,6 +1,8 @@
 """Read and validate the shared experiment configuration."""
 
 import math
+import re
+from datetime import datetime
 from pathlib import Path
 
 import yaml
@@ -31,6 +33,18 @@ def load_config(path: Path | str = "config.yaml") -> dict:
     for key in ("seed", "label_delay_days"):
         if type(config.get(key)) is not int or config[key] < 0:
             raise ValueError(f"{key} must be a non-negative integer")
+
+    if type(config.get("min_frauds_per_split")) is not int or config["min_frauds_per_split"] < 1:
+        raise ValueError("min_frauds_per_split must be a positive integer")
+    try:
+        origin = datetime.fromisoformat(config.get("simulated_origin"))
+    except (TypeError, ValueError) as exc:
+        raise ValueError("simulated_origin must be an ISO date/time string") from exc
+    if origin.tzinfo is not None:
+        raise ValueError("simulated_origin must not specify a time zone")
+    digest = config.get("merged_sha256")
+    if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+        raise ValueError("merged_sha256 must be a lowercase SHA-256 digest")
 
     _check_numbers(config.get("split"), SPLITS, "split")
     ratios = config["split"].values()
