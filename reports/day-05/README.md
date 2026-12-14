@@ -58,8 +58,8 @@ Từ giây 10.438.003 đến giây 12.192.842 có 20 khối trọn 24 giờ và 
 
 [Quy trình Ngày 5](../../src/fraud_detection/day05.py) kiểm tra phân tập, nhãn, số tiền, cấu hình và dự đoán Ngày 4 trước khi chọn B2. [Kiểm thử toàn quy trình](../../tests/test_day05.py) so sánh lần chạy mới với lần dùng lại dự đoán, kiểm tra phát hiện chính sách bị sửa và từ chối đầu vào mang nhãn Test.
 
-- **Chạy từ đầu trên máy** với `uv run --locked make reproduce` hoặc `uv run --locked mingw32-make reproduce` trên Windows có MinGW. Cần hai CSV huấn luyện trong `data/raw/` hoặc Parquet đã xác minh trong `data/interim/`.
-- **Dùng lại dự đoán** khi đã có Parquet gốc và bảng phân tập. Ví dụ trên Windows, chạy `uv run --locked mingw32-make reproduce BASELINE_DIR=artifacts/day-04 REPORT_DIR=artifacts/day-05-replay`. Có thể thay `BASELINE_DIR` bằng thư mục Output Ngày 4 từ Kaggle.
+- **Chạy từ đầu trên máy** với `uv run --locked make reproduce-day05` hoặc `uv run --locked mingw32-make reproduce-day05` trên Windows có MinGW. Cần hai CSV huấn luyện trong `data/raw/` hoặc Parquet đã xác minh trong `data/interim/`.
+- **Dùng lại dự đoán** khi đã có Parquet gốc và bảng phân tập. Ví dụ trên Windows, chạy `uv run --locked mingw32-make reproduce-day05 BASELINE_DIR=artifacts/day-04 REPORT_DIR=artifacts/day-05-replay`. Có thể thay `BASELINE_DIR` bằng thư mục Output Ngày 4 từ Kaggle.
 - **Kiểm tra bản đã lưu** bằng `uv run --locked python -m fraud_detection.day05 --verify-only`. Nếu đã dùng thư mục riêng, truyền thêm `--baseline-dir` và `--report-dir` tương ứng. Lệnh tính lại ngưỡng, đường chi phí và từng lần bootstrap mà không ghi đè kết quả.
 - **Chạy trên Kaggle** theo [hướng dẫn](../../notebooks/README.md) với [notebook Ngày 5](../../notebooks/04_threshold_bootstrap.ipynb).
 

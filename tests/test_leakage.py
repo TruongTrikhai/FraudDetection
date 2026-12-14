@@ -3,6 +3,7 @@
 import polars as pl
 from polars.testing import assert_frame_equal
 
+from fraud_detection.features_offline import velocity_features
 from fraud_detection.uid import with_uid
 
 
@@ -32,3 +33,36 @@ def test_uid_does_not_depend_on_future_rows_labels_or_input_order():
     assert_frame_equal(past_keys(data), expected)
     assert_frame_equal(past_keys(changed.reverse().with_columns(isFraud=0)), expected)
     assert expected["uid"][0] is None
+
+
+def test_velocity_is_independent_of_future_labels_current_amount_and_tie_order():
+    frame = pl.DataFrame(
+        {
+            "TransactionID": [8, 3, 7, 4, 10, 1],
+            "TransactionDT": [0, 10, 20, 20, 21, 40],
+            "TransactionAmt": [10, 20, 30, 40, 50, 60],
+            "uid": ["A"] * 6,
+            "DeviceInfo": ["x", "y", "x", "x", "x", "y"],
+            "isFraud": [0, 1, 0, 1, 0, 1],
+            "split": ["train", "train", "calibration", "calibration", "test", "test"],
+        }
+    )
+    earlier = frame.head(4).drop("isFraud", "split")
+    expected = velocity_features(earlier)
+    changed = frame.with_columns(
+        pl.when(pl.col("TransactionDT") >= 20)
+        .then(99999)
+        .otherwise("TransactionAmt")
+        .alias("TransactionAmt"),
+        pl.when(pl.col("TransactionDT") > 20).then(pl.lit("B")).otherwise("uid").alias("uid"),
+        pl.when(pl.col("TransactionDT") > 20)
+        .then(pl.lit("z"))
+        .otherwise("DeviceInfo")
+        .alias("DeviceInfo"),
+        isFraud=0,
+    )
+    for data in (frame, frame.reverse(), changed.reverse()):
+        assert_frame_equal(velocity_features(data).head(4), expected)
+    # History persists across a split. Neither transaction at t=20 sees its peer.
+    assert expected["uid_amt_sum_1h"].to_list() == [0, 10, 30, 30]
+    assert expected["device_amt_sum_1h"].to_list() == [0, 0, 10, 10]

@@ -2,7 +2,7 @@
 
 [![Python CI](https://github.com/TruongTrikhai/FraudDetection/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TruongTrikhai/FraudDetection/actions/workflows/ci.yml)
 
-Dự án phát hiện gian lận trên giao dịch IEEE-CIS. Mục tiêu là so sánh chi phí bỏ sót gian lận và chặn nhầm giao dịch hợp lệ. Từ **Ngày 5**, mốc so sánh chính là B2, dùng LightGBM và một ngưỡng cố định được chọn theo tổng chi phí trên Calibration.
+Dự án phát hiện gian lận trên giao dịch IEEE-CIS. Mục tiêu là so sánh chi phí bỏ sót gian lận và chặn nhầm giao dịch hợp lệ. **Ngày 6** đã tạo đặc trưng lịch sử theo UID và DeviceInfo. Mốc so sánh chính là B2, dùng LightGBM và một ngưỡng cố định được chọn theo tổng chi phí trên Calibration.
 
 ## Tiến độ
 
@@ -13,6 +13,7 @@ Dự án phát hiện gian lận trên giao dịch IEEE-CIS. Mục tiêu là so 
 | Ngày 3 | [Tạo UID và kiểm tra chất lượng](reports/day-03/README.md) | Độ phủ 88,45% trên Train và Calibration. Đã kiểm tra độc lập với dữ liệu tương lai |
 | Ngày 4 | [Hàm đánh giá và hai mô hình cơ sở B0/B1](reports/day-04/README.md) | Đã đánh giá 59.054 giao dịch Calibration và kiểm tra lại từ tệp dự đoán |
 | Ngày 5 | [Ngưỡng cố định B2 và block bootstrap](reports/day-05/README.md) | Đã xét 58.286 phương án và chạy 5.000 lần lấy mẫu theo khối thời gian |
+| Ngày 6 | [Lịch sử theo UID và DeviceInfo](reports/day-06/README.md) | 18 đặc trưng cho 590.540 giao dịch. Đã kiểm tra biên thời gian và giao dịch cùng giây |
 
 Mỗi ngày có một báo cáo tại `reports/day-XX/README.md`. Mỗi phần được cập nhật ngay khi hoàn thành, kèm tệp đã tạo, cách kiểm tra, kết quả và việc còn chờ.
 
@@ -27,6 +28,8 @@ Mỗi ngày có một báo cáo tại `reports/day-XX/README.md`. Mỗi phần �
 [Notebook Ngày 4](notebooks/03_baselines.ipynb) huấn luyện B0 và B1 trên Train, tính PR-AUC, recall khi FPR ≤ 1%, Brier và thiệt hại mô phỏng trên Calibration. Cả hai mô hình dùng 432 đặc trưng gốc, chưa dùng UID.
 
 [Notebook Ngày 5](notebooks/04_threshold_bootstrap.ipynb) tạo lại dự đoán Ngày 4, chọn một ngưỡng cho B2 và lấy mẫu cặp theo khối 24 giờ để so sánh với B1.
+
+[Notebook Ngày 6](notebooks/05_velocity.ipynb) ghi `data/interim/velocity.parquet` với số giao dịch và tổng tiền trong 1 giờ, 6 giờ, 24 giờ, 7 ngày cùng thời gian từ lần giao dịch gần nhất theo từng khóa. Mỗi cửa sổ loại cả giây hiện tại. Các dòng thiếu khóa không dùng chung lịch sử.
 
 Xem [hướng dẫn chạy riêng trên Kaggle](notebooks/README.md) để thêm dữ liệu cuộc thi, chạy lại và lưu Output. GitHub chỉ nhận mã nguồn, cấu hình và tài liệu. Không đưa dữ liệu thi hoặc tệp Parquet lên repo.
 
@@ -49,9 +52,9 @@ uv run --locked ruff format --check .
 uv run --locked pytest
 ```
 
-Nếu đã có Parquet Ngày 1 trong `data/interim/` hoặc hai CSV huấn luyện trong `data/raw/`, chạy `uv run --locked make reproduce`. Trên Windows có MinGW, dùng `uv run --locked mingw32-make reproduce`. Lệnh tạo lại B0/B1, chọn ngưỡng B2, chạy bootstrap và ghi báo cáo vào `artifacts/day-05/README.md`.
+Nếu đã có Parquet Ngày 1 trong `data/interim/` hoặc hai CSV huấn luyện trong `data/raw/`, chạy `uv run --locked make reproduce`. Trên Windows có MinGW, dùng `uv run --locked mingw32-make reproduce`. Lệnh tạo bảng lịch sử và ghi báo cáo vào `artifacts/day-06/README.md`.
 
-Để kiểm tra kết quả đã lưu, chạy `uv run --locked python -m fraud_detection.day05 --verify-only`. [Hướng dẫn Ngày 5](reports/day-05/README.md) có cách dùng lại đầu ra Ngày 4. Để chạy riêng EDA, UID hoặc B0/B1, thay `reproduce` lần lượt bằng `reproduce-day02`, `reproduce-day03` hoặc `reproduce-day04`.
+Để kiểm tra kết quả đã lưu, chạy `uv run --locked python -X utf8 src/features_offline.py --verify-only`. Để chạy riêng EDA, UID, B0/B1 hoặc B2, thay `reproduce` lần lượt bằng `reproduce-day02`, `reproduce-day03`, `reproduce-day04` hoặc `reproduce-day05`.
 
 ## Cấu trúc dự án
 
