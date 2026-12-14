@@ -39,9 +39,12 @@ def _history(frame: pl.DataFrame, key: str, prefix: str, gap: str) -> pl.DataFra
     return result
 
 
-def velocity_features(frame: pl.DataFrame) -> pl.DataFrame:
-    """Return one row per transaction, sorted by time and ID. Window bounds are [t-W, t)."""
-    required = [*KEYS, AMOUNT, "uid", "DeviceInfo"]
+def prepare_transactions(frame: pl.DataFrame, *, include_product: bool = False) -> pl.DataFrame:
+    """Validate only the fields used by the history calculations and normalize blank keys."""
+    entities = ["uid", "DeviceInfo"]
+    if include_product:
+        entities.append("ProductCD")
+    required = [*KEYS, AMOUNT, *entities]
     if missing := set(required) - set(frame.columns):
         raise ValueError(f"Missing velocity inputs: {sorted(missing)}")
     if frame.is_empty():
@@ -66,15 +69,20 @@ def velocity_features(frame: pl.DataFrame) -> pl.DataFrame:
         .with_columns(
             pl.col(TIME).cast(pl.Int64),
             pl.col(AMOUNT).cast(pl.Float64),
-            pl.col("uid", "DeviceInfo").cast(pl.String),
+            pl.col(entities).cast(pl.String),
         )
         .sort(KEYS)
     )
-    # Preserve exact, case-sensitive device strings. Treat blank keys as missing.
+    return data.with_columns(
+        pl.when(pl.col(key).str.strip_chars() != "").then(pl.col(key)).alias(key)
+        for key in entities
+    )
+
+
+def velocity_features(frame: pl.DataFrame) -> pl.DataFrame:
+    """Return one row per transaction, sorted by time and ID. Window bounds are [t-W, t)."""
+    data = prepare_transactions(frame)
     for key, prefix, gap in ENTITIES:
-        data = data.with_columns(
-            pl.when(pl.col(key).str.strip_chars() != "").then(pl.col(key)).alias(key)
-        )
         history = _history(data, key, prefix, gap)
         data = data.join(
             history, on=[key, TIME], how="left", validate="m:1", maintain_order="left"

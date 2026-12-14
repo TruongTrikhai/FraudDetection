@@ -8,9 +8,17 @@ Các notebook lấy mã từ [TruongTrikhai/FraudDetection](https://github.com/T
 2. Mở notebook riêng tư của dự án. Nếu chạy lần đầu trên tài khoản khác, nhập tệp của ngày cần chạy. Bật Internet rồi thêm dữ liệu cuộc thi bằng **Add Data**.
 3. Kiểm tra biến `INPUT` ở ô mã đầu tiên. Thư mục này phải chứa trực tiếp `train_transaction.csv` và `train_identity.csv`. Nếu đường dẫn tự nhận khác với thư mục hiển thị trong Kaggle, sửa `INPUT` theo đường dẫn thật.
 
+## Ngày 7 · Mức chênh lệch và bối cảnh
+
+Chọn [06_deviation_context.ipynb](06_deviation_context.ipynb), dùng CPU rồi **Save Version → Save & Run All**. Bản mẫu dùng `main`. Khi tái lập, gán `REVISION` bằng mã trong `commit.txt` của lần chạy cần kiểm tra.
+
+Notebook gọi `make reproduce` để tạo bảng gồm 58 đặc trưng và hai khóa ghép. Lệnh `src/features_offline.py --behavior --verify-only` kiểm tra lại từng cột. Xem [danh mục và cách tính](../reports/day-07/README.md), `README.md` và `behavior_coverage.png` trong Output.
+
+Giữ riêng `data/interim/features.parquet`, tệp `.sha256` đi kèm và `features.json` chứa thứ tự cột từng nhóm. Lưu cả `commit.txt`, `config.yaml` và `requirements.lock` để tái lập. Trước khi ghép theo `TransactionDT` và `TransactionID`, đối chiếu mã băm và kiểm tra mỗi giao dịch xuất hiện đúng một lần.
+
 ## Ngày 6 · Lịch sử theo UID và DeviceInfo
 
-Chọn [05_velocity.ipynb](05_velocity.ipynb), dùng CPU rồi **Save Version → Save & Run All**. Bản mẫu dùng `main`. Khi tái lập một phiên bản, gán `REVISION` bằng mã trong `commit.txt` của lần chạy đó.
+Chọn [05_velocity.ipynb](05_velocity.ipynb), dùng CPU rồi **Save Version → Save & Run All**. Bản mẫu đã cố định mã nguồn ở `d603a23`. Trên nhánh hiện tại dùng `make reproduce-day06`.
 
 Notebook gọi `make reproduce` để tạo bảng lịch sử cho toàn bộ giao dịch. Lệnh `src/features_offline.py --verify-only` tính lại từng cột và kiểm tra dữ liệu đã lưu. Xem [quy tắc tính](../reports/day-06/README.md), `README.md` và biểu đồ `velocity_coverage.png` trong Output. Thống kê độ phủ chỉ dùng Train và Calibration.
 
@@ -67,4 +75,4 @@ Biến `REVISION` đã được đặt theo [commit xử lý dữ liệu Ngày 1
 
 Giữ Output ở chế độ riêng tư. Nếu tải về máy, đặt Parquet cùng tệp mã băm vào `data/interim/`, các tệp còn lại vào `artifacts/`. Tránh ghi đè cấu hình gốc của dự án.
 
-[Báo cáo Ngày 1](../reports/day-01/README.md) · [Báo cáo Ngày 2](../reports/day-02/README.md) · [Báo cáo Ngày 3](../reports/day-03/README.md) · [Báo cáo Ngày 4](../reports/day-04/README.md) · [Báo cáo Ngày 5](../reports/day-05/README.md) · [Báo cáo Ngày 6](../reports/day-06/README.md) · [Trang dự án](../README.md)
+[Báo cáo Ngày 1](../reports/day-01/README.md) · [Báo cáo Ngày 2](../reports/day-02/README.md) · [Báo cáo Ngày 3](../reports/day-03/README.md) · [Báo cáo Ngày 4](../reports/day-04/README.md) · [Báo cáo Ngày 5](../reports/day-05/README.md) · [Báo cáo Ngày 6](../reports/day-06/README.md) · [Báo cáo Ngày 7](../reports/day-07/README.md) · [Trang dự án](../README.md)

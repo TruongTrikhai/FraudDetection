@@ -62,8 +62,8 @@ Từ thư mục gốc, cần hai CSV huấn luyện của cuộc thi trong `data
 
 | Việc | Lệnh hoặc hướng dẫn |
 | --- | --- |
-| Tạo bảng trên Linux | `uv run --locked make reproduce` |
-| Tạo bảng trên Windows có MinGW | `uv run --locked mingw32-make reproduce` |
+| Tạo bảng trên Linux | `uv run --locked make reproduce-day06` |
+| Tạo bảng trên Windows có MinGW | `uv run --locked mingw32-make reproduce-day06` |
 | Tạo trực tiếp bằng Python | `uv run --locked python -X utf8 src/features_offline.py` |
 | Tính lại và kiểm tra, giữ nguyên kết quả đã lưu | `uv run --locked python -X utf8 src/features_offline.py --verify-only` |
 | Chạy trên Kaggle | [Notebook Ngày 6](../../notebooks/05_velocity.ipynb) và [hướng dẫn](../../notebooks/README.md) |

@@ -1,4 +1,4 @@
-"""Build or verify the Day 6 feature table for every transaction without reading labels."""
+"""Build or verify the velocity or full behavior table without reading labels."""
 
 import argparse
 import json
@@ -7,6 +7,8 @@ from pathlib import Path
 
 import polars as pl
 
+from fraud_detection import day07
+from fraud_detection.behavior import behavior_features, feature_groups
 from fraud_detection.config import load_config
 from fraud_detection.day02 import ensure_merged, ensure_split, sha256
 from fraud_detection.features_offline import ENTITIES, WINDOWS, velocity_features
@@ -75,13 +77,20 @@ def render_report(summary: dict) -> str:
 
 
 def reproduce(
-    config: dict, data_dir: Path, input_dir: Path, report_dir: Path, *, verify_only: bool
+    config: dict,
+    data_dir: Path,
+    input_dir: Path,
+    report_dir: Path,
+    *,
+    verify_only: bool,
+    behavior: bool = False,
 ) -> dict:
     split_path = data_dir / "split_index.parquet"
     uid_path = data_dir / "uid_index.parquet"
-    output = data_dir / "velocity.parquet"
+    name = "features" if behavior else "velocity"
+    output = data_dir / f"{name}.parquet"
     digest_file = output.with_suffix(".parquet.sha256")
-    metadata = report_dir / "velocity.json"
+    metadata = report_dir / f"{name}.json"
     if verify_only:
         for path in (
             data_dir / "merged.parquet",
@@ -96,6 +105,8 @@ def reproduce(
 
     merged = ensure_merged(config, data_dir, input_dir)
     fields = [*KEYS, *UID_FIELDS, "TransactionAmt", "DeviceInfo"]
+    if behavior:
+        fields.append("ProductCD")
     data = with_uid(pl.read_parquet(merged, columns=fields)).sort(KEYS)
     index = ensure_split(config, data.select(KEYS), data_dir)
     uid_index = data.select(*KEYS, "uid").rechunk()
@@ -105,15 +116,24 @@ def reproduce(
     else:
         uid_index.write_parquet(uid_path, compression="zstd", row_group_size=65_536)
 
-    features = velocity_features(data).rechunk()
-    stats = coverage(features, index)
+    if behavior:
+        features = behavior_features(data).rechunk()
+        previous = data_dir / "velocity.parquet"
+        if previous.exists():
+            velocity = features.select(*KEYS, *feature_groups()["velocity"])
+            if not velocity.equals(pl.read_parquet(previous)):
+                raise ValueError("Velocity features differ from the Day 6 table")
+        details = day07.summarize(features, index)
+    else:
+        features = velocity_features(data).rechunk()
+        details = {"coverage": coverage(features, index)}
     if not verify_only:
         # Publish a complete Parquet only after validating its contents.
         with tempfile.TemporaryDirectory(dir=data_dir) as staging:
             temp = Path(staging) / output.name
             features.write_parquet(temp, compression="zstd", row_group_size=65_536)
             if not pl.read_parquet(temp).equals(features):
-                raise ValueError("Velocity Parquet round trip failed")
+                raise ValueError(f"{name} Parquet round trip failed")
             temp.replace(output)
     digest = sha256(output)
     summary = {
@@ -122,24 +142,24 @@ def reproduce(
         "columns": {name: str(dtype) for name, dtype in features.schema.items()},
         "windows_seconds": WINDOWS,
         "closed": "left",
-        "coverage": stats,
+        **details,
         "merged_sha256": config["merged_sha256"],
         "index_sha256": sha256(split_path),
         "uid_sha256": sha256(uid_path),
-        "velocity_sha256": digest,
+        f"{name}_sha256": digest,
     }
     if verify_only:
         if digest_file.read_text(encoding="utf-8").strip() != f"{digest}  {output.name}":
-            raise ValueError("Velocity SHA-256 mismatch")
+            raise ValueError(f"{name.title()} SHA-256 mismatch")
         if json.loads(metadata.read_text(encoding="utf-8")) != summary:
-            raise ValueError("Velocity metadata mismatch")
+            raise ValueError(f"{name.title()} metadata mismatch")
         saved = pl.read_parquet(output)
         if saved.schema != features.schema or not saved.equals(features):
             raise ValueError("Saved features differ from recomputed history")
     else:
         report_dir.mkdir(exist_ok=True, parents=True)
         for path, field in (
-            (output, "velocity_sha256"),
+            (output, f"{name}_sha256"),
             (uid_path, "uid_sha256"),
             (split_path, "index_sha256"),
         ):
@@ -147,9 +167,8 @@ def reproduce(
                 f"{summary[field]}  {path.name}\n", encoding="utf-8", newline="\n"
             )
         metadata.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
-        (report_dir / "README.md").write_text(
-            render_report(summary), encoding="utf-8", newline="\n"
-        )
+        report = day07.render_report(summary) if behavior else render_report(summary)
+        (report_dir / "README.md").write_text(report, encoding="utf-8", newline="\n")
     return summary
 
 
@@ -158,17 +177,19 @@ def main() -> None:
     parser.add_argument("--config", type=Path, default=Path("config.yaml"))
     parser.add_argument("--data-dir", type=Path, default=Path("data/interim"))
     parser.add_argument("--input-dir", type=Path, default=Path("data/raw"))
-    parser.add_argument("--report-dir", type=Path, default=Path("artifacts/day-06"))
+    parser.add_argument("--report-dir", type=Path)
+    parser.add_argument("--behavior", action="store_true", help="Include deviation and context")
     parser.add_argument("--verify-only", action="store_true")
     args = parser.parse_args()
     result = reproduce(
         load_config(args.config),
         args.data_dir,
         args.input_dir,
-        args.report_dir,
+        args.report_dir or Path("artifacts/day-07" if args.behavior else "artifacts/day-06"),
         verify_only=args.verify_only,
+        behavior=args.behavior,
     )
-    print(render_report(result))
+    print(day07.render_report(result) if args.behavior else render_report(result))
 
 
 if __name__ == "__main__":
