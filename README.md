@@ -16,7 +16,7 @@ Dự án phát hiện gian lận trên giao dịch IEEE-CIS. Mục tiêu là so 
 | Ngày 6 | [Lịch sử theo UID và DeviceInfo](reports/day-06/README.md) | 18 đặc trưng cho 590.540 giao dịch. Đã kiểm tra biên thời gian và giao dịch cùng giây |
 | Ngày 7 | [Mức chênh lệch số tiền và bối cảnh giao dịch](reports/day-07/README.md) | 40 cột mới, 58 đặc trưng tổng cộng. Đã phân biệt UID mới, UID thiếu và UID quay lại |
 | Ngày 8 | [Kiểm tra rò rỉ và so sánh từng nhóm](reports/day-08/README.md) | Lịch sử Train giữ nguyên khi thay đổi tương lai. B2 có chi phí thấp nhất trên Calibration |
-| Ngày 9 | [Optuna, kiểm định theo thời gian và chọn mô hình](reports/day-09/README.md) | Huấn luyện trên GPU Kaggle. Bản đối chiếu CPU trên máy chọn LightGBM, giảm 2,28% chi phí kiểm định so với B2 |
+| Ngày 9 | [Optuna, kiểm định theo thời gian và chọn mô hình](reports/day-09/README.md) | 60 lần thử trên GPU T4. LightGBM giảm 3,80% chi phí kiểm định trong Train. B2 rẻ hơn 795,68 USD trên Calibration |
 
 Mỗi ngày có một báo cáo tại `reports/day-XX/README.md`. Mỗi phần được cập nhật ngay khi hoàn thành, kèm tệp đã tạo, cách kiểm tra, kết quả và việc còn chờ.
 

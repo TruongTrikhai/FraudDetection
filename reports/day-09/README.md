@@ -2,9 +2,9 @@
 
 [Tiến độ dự án](../../README.md) · [Mốc B2 và các nhóm đặc trưng](../day-08/README.md)
 
-**Bản chạy chính dùng GPU trên Kaggle.** Mở `README.md` và `locked_params.json` trong Output của phiên GPU để xem lựa chọn dùng cho Ngày 10. Cả ba khối thời gian, các lần thử Optuna, mốc B2 và lần huấn luyện cuối đều dùng GPU. CPU phụ trách đọc và mã hóa dữ liệu, điều phối, chấm điểm và ghi báo cáo.
+**Chọn LightGBM không trọng số, lần thử số 15 của phiên GPU 14.** Chi phí kiểm định theo thời gian trong Train giảm 3,80% so với B2. Trên Calibration, B2 vẫn rẻ hơn 795,68 USD. Chưa đánh giá Test.
 
-**Bản đối chiếu CPU trên máy** đã chọn LightGBM không trọng số, lần thử số 17. Chi phí kiểm định trên Train thấp hơn B2 khoảng 2,28%. Trên Calibration, mô hình này giảm thiệt hại mô phỏng 2.518,83 USD nhưng chặn nhầm thêm 235 giao dịch. Các bảng dưới đây thuộc bản CPU. Chưa đánh giá Test.
+Cả ba lượt kiểm định, các lần thử Optuna, mốc B2 và lần huấn luyện cuối đều dùng GPU. CPU phụ trách đọc và mã hóa dữ liệu, điều phối, chấm điểm và ghi báo cáo. Giữ riêng [báo cáo CPU trước khi chuyển thiết bị](https://github.com/TruongTrikhai/FraudDetection/blob/ded643d5c60887342237bf310270ad3dc332a392/reports/day-09/README.md).
 
 ## Phần 1 · Kiểm định theo thời gian trong Train
 
@@ -22,7 +22,7 @@ Mỗi lượt học lại bảng mã và các ranh giới chia giá trị chỉ 
 
 Điểm để xếp hạng là tổng chi phí mô phỏng trên ba khối đánh giá chia cho tổng số giao dịch ở các khối đó. Ba khối không trùng nhau. Mỗi lần bỏ sót mất toàn bộ số tiền, mỗi lần chặn nhầm mất 5 USD cộng 15% số tiền. FPR chỉ là chỉ số chẩn đoán. Test dành cho Ngày 13.
 
-Kết quả chia 413.378 dòng Train từ `make reproduce` trên máy như sau.
+Kết quả chia 413.378 dòng Train từ `make reproduce` trên Kaggle như sau.
 
 | Lượt | Học mô hình | Chọn ngưỡng | Đánh giá |
 | --- | ---: | ---: | ---: |
@@ -47,53 +47,56 @@ Sau bốn lần thử hoàn chỉnh trong mỗi họ, `MedianPruner` có thể d
 
 Từng lần thử lưu ngưỡng và chi phí từng khối vào `study.sqlite3`. Đợt sau mở lại cùng cơ sở dữ liệu, kiểm tra cấu hình, mã băm dữ liệu, ranh giới thời gian và phiên bản thư viện. Sau khi chọn mô hình, chương trình tạo một bản ghi MLflow cho mỗi lần thử, gồm cả lần dừng sớm và mốc B2. Các cấu hình được chọn có thêm chỉ số Calibration. Tệp `mlruns.zip` chứa thư mục `mlruns/` để xem trên máy.
 
-## Phần 3 · So sánh và khóa tham số
+## Phần 3 · Xếp hạng và khóa tham số trên GPU
 
-Các số liệu dưới đây lấy từ `make reproduce` trên máy với dữ liệu IEEE-CIS. Có 34 cấu hình chạy đủ ba khối và 26 cấu hình dừng sớm. Đã đối chiếu 61 bản ghi trong MLflow với SQLite, gồm cả B2. Số thứ tự lần thử bắt đầu từ 0 trong từng study.
+[Phiên 14 trên Kaggle](https://www.kaggle.com/code/poleyboo/frauddetection/edit) chạy `make reproduce` từ [commit 1573f49](https://github.com/TruongTrikhai/FraudDetection/commit/1573f498ba9dcb0a4ca571a453c34588feb221c7) ngày 15/12/2026. [GitHub Actions đã đạt](https://github.com/TruongTrikhai/FraudDetection/actions/runs/49366443243). Có 34 cấu hình chạy đủ ba khối, 26 cấu hình dừng sớm và một mốc B2. Đã đối chiếu toàn bộ 61 bản ghi MLflow với SQLite, gồm thiết bị huấn luyện, trạng thái và điểm kiểm định. Số thứ tự lần thử bắt đầu từ 0 trong từng study.
 
 | Mô hình | Chạy đủ | Dừng sớm | Lần chọn | Chi phí trên 248.027 dòng đánh giá (USD) | USD/giao dịch |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| B2 | 1 | 0 | Cố định | 997.168,96 | 4,020405 |
-| **LightGBM** | **9** | **11** | **17** | **974.402,65** | **3,928615** |
-| LightGBM theo số tiền | 12 | 8 | 12 | 976.879,16 | 3,938600 |
-| CatBoost | 13 | 7 | 13 | 1.075.709,59 | 4,337067 |
+| B2 | 1 | 0 | Cố định | 1.004.212,60 | 4,048804 |
+| **LightGBM** | **13** | **7** | **15** | **966.049,38** | **3,894936** |
+| LightGBM theo số tiền | 13 | 7 | 16 | 974.594,01 | 3,929387 |
+| CatBoost | 8 | 12 | 18 | 1.065.039,87 | 4,294048 |
 
-LightGBM theo số tiền có chi phí thấp nhất ở hai khối đầu. Ở khối cuối, LightGBM thường tốn 382.812,88 USD so với 388.650,05 USD của biến thể theo số tiền. Chênh lệch này đủ để LightGBM thường đứng đầu khi cộng cả ba khối. Kết quả trên chính các khối tìm tham số có thể lạc quan.
+LightGBM thường dẫn đầu ở khối thứ nhất và thứ ba. Ở khối thứ hai, B2 có chi phí thấp nhất. Khi gộp cả ba khối theo số giao dịch, LightGBM thường giảm 3,80% so với B2. Điểm này có thể lạc quan vì cũng được dùng để tìm tham số.
 
-Tham số đã khóa của `lightgbm` dùng 432 cột gốc, LightGBM 4.7.0 và không gán trọng số cho giao dịch. Trình huấn luyện truyền `iterations` làm `num_boost_round`.
+Tham số đã khóa của `lightgbm` dùng 432 cột gốc, LightGBM 4.7.0 và không gán trọng số theo số tiền. Trình huấn luyện truyền `iterations` làm `num_boost_round`.
 
 ```json
 {
-  "iterations": 100,
-  "learning_rate": 0.059574424228768325,
-  "num_leaves": 40,
-  "min_data_in_leaf": 140,
-  "feature_fraction": 0.7187469114132327,
-  "lambda_l2": 0.7737987193082725,
+  "iterations": 120,
+  "learning_rate": 0.07685027420828833,
+  "num_leaves": 56,
+  "min_data_in_leaf": 40,
+  "feature_fraction": 0.6923003434549716,
+  "lambda_l2": 0.8617815174021957,
   "objective": "binary",
   "seed": 42,
   "num_threads": 4,
   "verbosity": -1,
   "force_col_wise": true,
   "max_bin": 63,
-  "feature_pre_filter": false
+  "feature_pre_filter": false,
+  "device_type": "gpu",
+  "gpu_platform_id": 0,
+  "gpu_device_id": 0
 }
 ```
 
 ## Phần 4 · Đối chiếu trên Calibration
 
-Mỗi phương án học lại trên toàn bộ Train và chọn một ngưỡng riêng theo chi phí trên 59.054 giao dịch Calibration, gồm 2.061 ca gian lận. Ngưỡng trong bảng được làm tròn. Chỉ số recall tại FPR không quá 1% dùng một điểm khác trên đường ROC. Tỷ lệ chặn nhầm thực tế của LightGBM ở ngưỡng tối ưu chi phí là 2,91%.
+Cả bốn phương án được huấn luyện lại trên toàn bộ Train. Mỗi phương án chọn một ngưỡng riêng trên 59.054 giao dịch Calibration, gồm 2.061 ca gian lận. Ngưỡng trong bảng được làm tròn. Recall tại FPR không quá 1% dùng một điểm khác trên đường ROC. Tỷ lệ chặn nhầm thực tế của LightGBM ở ngưỡng tối ưu chi phí là 3,57%.
 
 | Mô hình | PR-AUC | Brier | Recall khi FPR ≤ 1% | Ngưỡng | Chặn nhầm | Bỏ sót | Thiệt hại (USD) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| B2 | 0,597552 | 0,020389 | 50,56% | 0,12127127 | 1.426 | 793 | 186.574,40 |
-| **LightGBM** | **0,593447** | **0,020483** | **50,70%** | **0,11065103** | **1.661** | **757** | **184.055,57** |
-| LightGBM theo số tiền | 0,573907 | 0,020912 | 49,44% | 0,10629993 | 1.839 | 787 | 184.240,55 |
-| CatBoost | 0,550294 | 0,021838 | 47,02% | 0,11930061 | 1.324 | 906 | 203.158,87 |
+| B2 | 0,605536 | 0,020144 | 52,55% | 0,12451024 | 1.431 | 779 | **181.326,81** |
+| LightGBM | **0,623129** | **0,019589** | **54,20%** | 0,09126032 | 2.032 | 667 | 182.122,48 |
+| LightGBM theo số tiền | 0,557052 | 0,021498 | 48,37% | 0,10814820 | 1.829 | 805 | 182.545,53 |
+| CatBoost | 0,556802 | 0,021596 | 48,76% | 0,10629386 | 1.637 | 860 | 201.537,47 |
 
-So với B2, LightGBM phát hiện thêm 36 ca. Chi phí bỏ sót giảm 10.184,62 USD, chi phí chặn nhầm tăng 7.665,80 USD. Tính trên số liệu chưa làm tròn, thiệt hại giảm 1,35%. B2 vẫn có PR-AUC cao hơn và Brier thấp hơn. Hai chỉ số này không trực tiếp đo thiệt hại theo số tiền.
+**B2 có chi phí thấp nhất trên Calibration.** LightGBM giảm 112 ca bỏ sót, tiết kiệm 21.258,57 USD, nhưng chặn nhầm thêm 601 giao dịch và phát sinh thêm 22.054,24 USD. Tính trên số chưa làm tròn, chi phí cao hơn B2 795,68 USD (0,44%). Ngưỡng được chọn và đo trên cùng Calibration nên chưa thể suy ra kết quả trên Test.
 
-Đã đối chiếu từng dòng và xác suất B2 với Ngày 8, tính lại chi phí bằng cách cộng theo từng quyết định và kiểm tra mức thấp nhất ở tất cả các điểm cắt hợp lệ. Ngưỡng được chọn và đo trên cùng Calibration nên chưa thể suy ra mức giảm cho giai đoạn sau.
+Theo tiêu chí đã định trước, giữ LightGBM lần 15 để hiệu chỉnh xác suất ở Ngày 10 và tiếp tục giữ B2 làm mốc. Dùng cột `lightgbm` trong `calibration_predictions.parquet` của phiên 14. Đã nạp lại bốn mô hình, đối chiếu 236.216 xác suất và quyết định, cộng lại chi phí theo từng giao dịch và kiểm tra điểm cắt có chi phí thấp nhất cho từng phương án.
 
 ## Phần 5 · Chuyển sang GPU
 
@@ -102,6 +105,8 @@ Phiên CPU số 12 trên Kaggle đã nhận lệnh hủy. Phiên GPU dùng study
 Trong Output, `gpu.txt` ghi tên thiết bị và phiên bản driver. `training_gpu.csv` ghi tỷ lệ sử dụng GPU và bộ nhớ mỗi hai giây. Kiểm tra thêm `contract.train_device`, tham số từng mô hình và tên `winner` trong `locked_params.json`. Khi nạp để kiểm tra trên máy, chương trình lấy cấu hình gốc từ tệp khóa và không huấn luyện lại.
 
 **Kiểm tra CatBoost.** Trong lần chạy GPU đầu tiên (phiên 13), CatBoost chỉ phân biệt ba mức xác suất trên 59.054 dòng Calibration. Cả 60 cây đều có hai hoặc bốn lá. Bản này chỉ dùng để chẩn đoán. Từ `search_version=2`, CatBoost nhận trực tiếp ma trận đầu vào của khối huấn luyện để tự chia khoảng. Nhật ký ghi số mức xác suất và số lá tối đa của từng lượt. Chương trình từ chối tiếp tục study GPU cũ với cách xử lý mới.
+
+Bản sửa ở phiên 14 cho **57.905 mức xác suất** trên cùng Calibration. Cả 140 cây trong mô hình CatBoost cuối đều có 128 lá. Kaggle cấp hai Tesla T4, các mô hình dùng GPU số 0. Trong khoảng 12 phút ghi nhận bởi `nvidia-smi`, GPU này có lúc đạt 100% và dùng tới 14.175 MiB. Giữ lại đúng bộ đầu ra của phiên 14 vì ngay cả B2 cũng có thể thay đổi điểm số giữa các lần huấn luyện trên GPU.
 
 ## Tái lập và kiểm tra
 
