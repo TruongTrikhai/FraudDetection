@@ -1,6 +1,7 @@
 """Read and validate the shared experiment configuration."""
 
 import math
+import os
 import re
 from datetime import datetime
 from pathlib import Path
@@ -66,4 +67,9 @@ def load_config(path: Path | str = "config.yaml") -> dict:
     if min(ratios) <= 0 or not math.isclose(sum(ratios), 1.0):
         raise ValueError("split ratios must be positive and sum to 1")
     _check_numbers(config.get("cost_matrix"), COSTS, "cost_matrix")
+    device = os.environ.get("FRAUD_TRAIN_DEVICE", "cpu")
+    if device not in {"cpu", "gpu"}:
+        raise ValueError("FRAUD_TRAIN_DEVICE must be cpu or gpu")
+    if device == "gpu":
+        config["train_device"] = device
     return config

@@ -16,7 +16,7 @@ Dự án phát hiện gian lận trên giao dịch IEEE-CIS. Mục tiêu là so 
 | Ngày 6 | [Lịch sử theo UID và DeviceInfo](reports/day-06/README.md) | 18 đặc trưng cho 590.540 giao dịch. Đã kiểm tra biên thời gian và giao dịch cùng giây |
 | Ngày 7 | [Mức chênh lệch số tiền và bối cảnh giao dịch](reports/day-07/README.md) | 40 cột mới, 58 đặc trưng tổng cộng. Đã phân biệt UID mới, UID thiếu và UID quay lại |
 | Ngày 8 | [Kiểm tra rò rỉ và so sánh từng nhóm](reports/day-08/README.md) | Lịch sử Train giữ nguyên khi thay đổi tương lai. B2 có chi phí thấp nhất trên Calibration |
-| Ngày 9 | [Optuna, kiểm định theo thời gian và chọn mô hình](reports/day-09/README.md) | Chọn LightGBM sau 60 lần thử. Chi phí kiểm định trong Train giảm 2,28% so với B2 |
+| Ngày 9 | [Optuna, kiểm định theo thời gian và chọn mô hình](reports/day-09/README.md) | Huấn luyện trên GPU Kaggle. Bản đối chiếu CPU trên máy chọn LightGBM, giảm 2,28% chi phí kiểm định so với B2 |
 
 Mỗi ngày có một báo cáo tại `reports/day-XX/README.md`. Mỗi phần được cập nhật ngay khi hoàn thành, kèm tệp đã tạo, cách kiểm tra, kết quả và việc còn chờ.
 
@@ -61,9 +61,9 @@ uv run --locked ruff format --check .
 uv run --locked pytest
 ```
 
-Nếu đã có Parquet Ngày 1 trong `data/interim/` hoặc hai CSV huấn luyện trong `data/raw/`, chạy `uv run --locked make reproduce`. Trên Windows có MinGW, dùng `uv run --locked mingw32-make reproduce`. Lệnh chạy hai đợt tối ưu, tận dụng các lần thử đã lưu trong cùng thư mục và ghi báo cáo vào `artifacts/day-09/README.md`.
+Huấn luyện bằng [GPU trên Kaggle](notebooks/README.md). Lệnh `uv run --locked make reproduce` mặc định dùng GPU, chạy hai đợt tối ưu và ghi báo cáo vào `artifacts/day-09-gpu/README.md` nếu không chỉ định thư mục đầu ra. Các lệnh huấn luyện qua Make dùng GPU cho LightGBM, CatBoost và XGBoost. Máy kiểm thử không cần GPU.
 
-Để nạp lại bốn mô hình và kiểm tra kết quả đã lưu, chạy `uv run --locked python -X utf8 -m fraud_detection.day09 --verify-only`. Để chạy riêng một ngày từ Ngày 2 đến Ngày 8, dùng đích Make tương ứng, ví dụ `reproduce-day08` để so sánh từng nhóm đặc trưng.
+Để nạp lại bốn mô hình và kiểm tra kết quả đã lưu, chạy `uv run --locked python -X utf8 -m fraud_detection.day09 --verify-only --report-dir artifacts/day-09-gpu` hoặc thay đường dẫn bằng thư mục Output đã tải về. Để chạy riêng một ngày từ Ngày 2 đến Ngày 8, dùng đích Make tương ứng, ví dụ `reproduce-day08` để so sánh từng nhóm đặc trưng.
 
 ## Cấu trúc dự án
 

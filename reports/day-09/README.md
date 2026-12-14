@@ -2,7 +2,9 @@
 
 [Tiến độ dự án](../../README.md) · [Mốc B2 và các nhóm đặc trưng](../day-08/README.md)
 
-**Chọn LightGBM không trọng số, lần thử số 17.** Chi phí kiểm định trên Train thấp hơn B2 khoảng 2,28%. Trên Calibration, mô hình này giảm thiệt hại mô phỏng 2.518,83 USD nhưng chặn nhầm thêm 235 giao dịch. Chưa đánh giá Test.
+**Bản chạy chính dùng GPU trên Kaggle.** Mở `README.md` và `locked_params.json` trong Output của phiên GPU để xem lựa chọn dùng cho Ngày 10. Cả ba khối thời gian, các lần thử Optuna, mốc B2 và lần huấn luyện cuối đều dùng GPU. CPU phụ trách đọc và mã hóa dữ liệu, điều phối, chấm điểm và ghi báo cáo.
+
+**Bản đối chiếu CPU trên máy** đã chọn LightGBM không trọng số, lần thử số 17. Chi phí kiểm định trên Train thấp hơn B2 khoảng 2,28%. Trên Calibration, mô hình này giảm thiệt hại mô phỏng 2.518,83 USD nhưng chặn nhầm thêm 235 giao dịch. Các bảng dưới đây thuộc bản CPU. Chưa đánh giá Test.
 
 ## Phần 1 · Kiểm định theo thời gian trong Train
 
@@ -30,7 +32,7 @@ Kết quả chia 413.378 dòng Train từ `make reproduce` trên máy như sau.
 
 ## Phần 2 · Tối ưu và lưu từng lần thử
 
-[Chương trình Ngày 9](../../src/fraud_detection/day09.py) dùng Optuna TPE với hai đợt, mỗi đợt thử 10 cấu hình cho từng họ mô hình. Mốc B2 chạy riêng một lần theo cùng ba lượt thời gian. Tất cả các mô hình dùng CPU và cùng seed trong [cấu hình](../../config.yaml).
+[Chương trình Ngày 9](../../src/fraud_detection/day09.py) dùng Optuna TPE với hai đợt, mỗi đợt thử 10 cấu hình cho từng họ mô hình. Mốc B2 chạy riêng một lần theo cùng ba lượt thời gian. Tất cả các mô hình dùng cùng seed trong [cấu hình](../../config.yaml).
 
 | Phương án | Tham số được thử | Trọng số huấn luyện |
 | --- | --- | --- |
@@ -91,7 +93,13 @@ Mỗi phương án học lại trên toàn bộ Train và chọn một ngưỡng
 
 So với B2, LightGBM phát hiện thêm 36 ca. Chi phí bỏ sót giảm 10.184,62 USD, chi phí chặn nhầm tăng 7.665,80 USD. Tính trên số liệu chưa làm tròn, thiệt hại giảm 1,35%. B2 vẫn có PR-AUC cao hơn và Brier thấp hơn. Hai chỉ số này không trực tiếp đo thiệt hại theo số tiền.
 
-Đã đối chiếu từng dòng và xác suất B2 với Ngày 8, tính lại chi phí bằng cách cộng theo từng quyết định và kiểm tra mức thấp nhất ở tất cả các điểm cắt hợp lệ. Ngưỡng được chọn và đo trên cùng Calibration nên chưa thể suy ra mức giảm cho giai đoạn sau. Ngày 10 dùng xác suất thô của `lightgbm` trên Calibration để so sánh Isotonic với Platt.
+Đã đối chiếu từng dòng và xác suất B2 với Ngày 8, tính lại chi phí bằng cách cộng theo từng quyết định và kiểm tra mức thấp nhất ở tất cả các điểm cắt hợp lệ. Ngưỡng được chọn và đo trên cùng Calibration nên chưa thể suy ra mức giảm cho giai đoạn sau.
+
+## Phần 5 · Chuyển sang GPU
+
+Phiên CPU số 12 trên Kaggle đã nhận lệnh hủy. Phiên GPU dùng study mới và tự xếp hạng lại. [LightGBM](https://pypi.org/project/lightgbm/4.7.0/) dùng OpenCL của NVIDIA với `device_type=gpu`. [CatBoost](https://catboost.ai/docs/en/features/training-on-gpu) dùng `task_type=GPU`. Không tự chạy lại trên CPU nếu thiếu GPU. Tham số và kết quả có thể khác giữa các thiết bị, kể cả khi cùng seed.
+
+Trong Output, `gpu.txt` ghi tên thiết bị và phiên bản driver. `training_gpu.csv` ghi tỷ lệ sử dụng GPU và bộ nhớ mỗi hai giây. Kiểm tra thêm `contract.train_device`, tham số từng mô hình và tên `winner` trong `locked_params.json`. Khi nạp để kiểm tra trên máy, chương trình lấy cấu hình gốc từ tệp khóa và không huấn luyện lại.
 
 ## Tái lập và kiểm tra
 
@@ -102,7 +110,7 @@ Dùng [notebook Ngày 9](../../notebooks/08_tuning.ipynb) theo [hướng dẫn K
 | Chạy cả hai đợt | `uv run --locked make reproduce` |
 | Chạy đợt đầu ở thư mục mới | `uv run --locked make reproduce BATCHES=1 REPORT_DIR=artifacts/day-09-resume` |
 | Tiếp tục đến hết đợt hai | `uv run --locked make reproduce BATCHES=2 REPORT_DIR=artifacts/day-09-resume` |
-| Kiểm tra đầu ra mặc định | `uv run --locked python -X utf8 -m fraud_detection.day09 --verify-only` |
+| Kiểm tra đầu ra mặc định | `uv run --locked python -X utf8 -m fraud_detection.day09 --verify-only --report-dir artifacts/day-09-gpu` |
 | Chạy kiểm thử riêng | `uv run --locked pytest -q tests/test_tuning.py` |
 
 Mỗi thư mục dành cho một tiến trình ghi. Nếu đã đủ số lần thử, lệnh chạy lại dùng các kết quả SQLite rồi huấn luyện lại bốn mô hình cuối. Dùng thư mục mới nếu muốn tìm kiếm lại từ đầu. Để kiểm tra Output đã tải từ Kaggle, thêm `--report-dir` trỏ tới thư mục đó. Nếu chỉ chạy đợt đầu, truyền thêm `--batches 1` khi kiểm tra.

@@ -28,6 +28,21 @@ def raw():
     )
 
 
+def test_gpu_training_is_explicit_for_every_recipe(monkeypatch):
+    monkeypatch.setenv("FRAUD_TRAIN_DEVICE", "gpu")
+    config = load_config()
+    for name in MODELS:
+        settings = recipe(name, {}, config)
+        if name == "catboost":
+            assert settings["task_type"] == "GPU" and settings["devices"] == "0"
+        else:
+            assert settings["device_type"] == "gpu"
+            assert settings["gpu_device_id"] == settings["gpu_platform_id"] == 0
+    monkeypatch.setenv("FRAUD_TRAIN_DEVICE", "invalid")
+    with pytest.raises(ValueError, match="FRAUD_TRAIN_DEVICE"):
+        load_config()
+
+
 def test_expansion_keeps_entire_seconds_and_fits_vocabulary_per_fold(raw):
     train = raw.head(278)
     folds = windows(train)

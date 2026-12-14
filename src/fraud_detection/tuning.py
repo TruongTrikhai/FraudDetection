@@ -9,7 +9,7 @@ import numpy as np
 import optuna
 import polars as pl
 
-from fraud_detection.baselines import fit_encoder, transform
+from fraud_detection.baselines import fit_encoder, lightgbm_device, transform
 from fraud_detection.evaluate import total_cost
 from fraud_detection.threshold import select_threshold, threshold_curve
 
@@ -66,6 +66,7 @@ def suggest(trial: optuna.Trial, name: str) -> dict:
 def recipe(name: str, params: dict, config: dict) -> dict:
     threads = config["baseline"]["n_jobs"]
     seed = config["seed"]
+    gpu = config.get("train_device") == "gpu"
     if name == "catboost":
         return dict(
             **params,
@@ -75,9 +76,12 @@ def recipe(name: str, params: dict, config: dict) -> dict:
             verbose=False,
             allow_writing_files=False,
             border_count=32,
+            **({"task_type": "GPU", "devices": "0"} if gpu else {}),
         )
     if name == "B2":
-        return dict(random_state=seed, n_jobs=threads, verbosity=-1)
+        return dict(
+            random_state=seed, n_jobs=threads, verbosity=1 if gpu else -1, **lightgbm_device(config)
+        )
     return dict(
         **params,
         objective="binary",
@@ -87,6 +91,7 @@ def recipe(name: str, params: dict, config: dict) -> dict:
         force_col_wise=True,
         max_bin=63,
         feature_pre_filter=False,
+        **lightgbm_device(config),
     )
 
 
@@ -136,7 +141,11 @@ class TrainingData:
                             "num_threads",
                             "verbosity",
                             "seed",
+                            "device_type",
+                            "gpu_device_id",
+                            "gpu_platform_id",
                         )
+                        if k in options
                     },
                 )
             model = lgb.train(options, self.bins[name], num_boost_round=rounds)

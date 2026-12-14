@@ -12,8 +12,7 @@ dependencies = [
     "polars>=1.35,<2",
     "pyyaml>=6.0.2,<7",
     "scikit-learn>=1.7,<1.8",
-    "xgboost-cpu>=3.1,<4; sys_platform == 'linux' and platform_machine == 'x86_64'",
-    "xgboost>=3.1,<4; sys_platform != 'linux' or platform_machine != 'x86_64'",
+    "xgboost>=3.1,<4",
 ]
 
 [build-system]

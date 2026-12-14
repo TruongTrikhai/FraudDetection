@@ -10,7 +10,7 @@ Các notebook lấy mã từ [TruongTrikhai/FraudDetection](https://github.com/T
 
 ## Ngày 9 · Optuna và chọn mô hình
 
-Chọn [08_tuning.ipynb](08_tuning.ipynb), dùng CPU và **Save Version → Save & Run All**. Bản mẫu dùng `main`. Để chạy đúng một phiên bản cũ, đặt `REVISION` bằng mã trong `commit.txt` của phiên bản đó.
+Chọn [08_tuning.ipynb](08_tuning.ipynb), bật **Accelerator → GPU T4** và **Save Version → Save & Run All**. Bản mẫu dùng `main`. Để chạy đúng một phiên bản cũ, đặt `REVISION` bằng mã trong `commit.txt` của phiên bản đó. Giữ riêng study GPU và CPU. Xem `gpu.txt` và `training_gpu.csv` để kiểm tra thiết bị và mức sử dụng GPU.
 
 Notebook gọi `make reproduce` cho hai đợt Optuna, mỗi đợt 30 lần thử. Mốc B2 chạy riêng. Đợt hai mở lại `study.sqlite3` của đợt một. Nếu chạy tiếp trong phiên khác, chép tệp SQLite đã lưu từ cùng cấu hình vào thư mục `WORK` trước ô huấn luyện. Lệnh `python -m fraud_detection.day09 --verify-only` kiểm tra mô hình, bảng xếp hạng và các quyết định trên Calibration.
 

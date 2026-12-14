@@ -1,7 +1,9 @@
 PYTHON ?= python
 DATA_DIR ?= data/interim
 INPUT_DIR ?= data/raw
-REPORT_DIR ?= artifacts/day-09
+TRAIN_DEVICE ?= gpu
+export FRAUD_TRAIN_DEVICE = $(TRAIN_DEVICE)
+REPORT_DIR ?= artifacts/day-09$(if $(filter gpu,$(TRAIN_DEVICE)),-gpu)
 BATCHES ?= 2
 BASELINE_DIR ?=
 

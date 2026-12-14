@@ -1,4 +1,4 @@
-"""Run or verify Day 9 CPU tuning and the locked Calibration comparison."""
+"""Run or verify Day 9 tuning and the locked Calibration comparison."""
 
 import argparse
 import json
@@ -164,10 +164,13 @@ def reproduce(
             file = path.relative_to(out).as_posix()
             if sha256(path) != saved["sha256"].get(file):
                 raise ValueError(f"Hash mismatch for {file}")
+        # Reconstruct the original training recipe even on a CPU-only verification host.
+        config = {**config, "train_device": _read(lock_path)["contract"].get("train_device", "cpu")}
     merged = ensure_merged(config, data_dir, input_dir)
     index = ensure_split(config, pl.read_parquet(merged, columns=KEYS), data_dir)
     train = read_slice(merged, index, "train")
     contract = {
+        **({"train_device": "gpu"} if config.get("train_device") == "gpu" else {}),
         "seed": config["seed"],
         "n_jobs": config["baseline"]["n_jobs"],
         "cost_matrix": config["cost_matrix"],
@@ -181,6 +184,7 @@ def reproduce(
         "search_version": 1,
     }
     if not verify_only:
+        print("Training device", config.get("train_device", "cpu"), flush=True)
         (out / "models").mkdir(parents=True, exist_ok=True)
         tune(train, config, db, contract, batches, per_batch)
     lock, records = select_models(db, contract, config, batches)
@@ -213,6 +217,7 @@ def reproduce(
             cutoff = saved["metrics"][name]["threshold"]
             np.testing.assert_array_equal(actual >= cutoff, scores >= cutoff)
         else:
+            print("Final fit", name, choice["params"], flush=True)
             scores = data.fit_predict(name, choice["params"], path)
             predictions = predictions.with_columns(pl.Series(name, scores))
         t = select_threshold(threshold_curve(y, scores, amounts, cm))
@@ -246,6 +251,8 @@ def render_report(result: dict, lock: dict) -> str:
     winner = result["winner"]
     lines = [
         "# Ngày 9 · So sánh mô hình",
+        "",
+        f"Thiết bị huấn luyện **{lock['contract'].get('train_device', 'cpu').upper()}**.",
         "",
         f"**Chọn {winner}** theo chi phí trung bình thấp nhất khi kiểm định theo thời gian "
         f"trên {result['train_rows']:,} giao dịch Train. Dùng {result['feature_count']} cột gốc. "
