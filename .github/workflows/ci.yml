@@ -27,3 +27,5 @@ jobs:
         env:
           FRAUD_REDIS_REQUIRED: "1"
         run: uv run --locked pytest
+      - name: Check weekly drift in the isolated Evidently environment
+        run: uv run --project monitoring --locked python -m pytest -c monitoring/pyproject.toml monitoring/tests

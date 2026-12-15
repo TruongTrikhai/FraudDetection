@@ -49,6 +49,7 @@ Kaggle phiên 21 đã chấm một lần trên **118.108 giao dịch Test**, g�
 | Ngày 16 | [FastAPI và chính sách M4](reports/day-16/README.md) | API khớp 256/256 quyết định đầu Calibration trên Kaggle, gồm 211 duyệt, 40 xác thực và 5 chặn |
 | Ngày 17 | [Giải thích điểm rủi ro](reports/day-17/README.md) | Đối chiếu tổng đóng góp trên 59.054 giao dịch Calibration. Cả 768 lý do trong 256 phản hồi API khớp thứ tự và giá trị |
 | Ngày 18 | [Độ trễ API và nhật ký quyết định](reports/day-18/README.md) | Đo 10.000 yêu cầu sau khởi động. Với 4 người dùng đồng thời, p95 là 26,75 ms và thông lượng đạt 184,31 yêu cầu/giây trên máy thử |
+| Ngày 19 | [Theo dõi phân phối đầu vào](reports/day-19/README.md) | 25 trong 431 cột có PSI > 0,2 ít nhất một lần. Năm cột vượt ngưỡng trong cả ba khoảng của Calibration |
 
 Mỗi ngày có một báo cáo tại `reports/day-XX/README.md`. Mỗi phần được cập nhật ngay khi hoàn thành, kèm tệp đã tạo, cách kiểm tra, kết quả và việc còn chờ.
 
@@ -148,6 +149,12 @@ API ghi từng quyết định hợp lệ vào hàng đợi trong RAM. Luồng n
 
 Chạy `uv run --locked --group benchmark make reproduce-day18` để đo lại. Xem [cấu hình máy và độ trễ từng bước](reports/day-18/README.md) cùng [số liệu tổng hợp](reports/day-18/benchmark.json).
 
+## Giám sát theo tuần
+
+Chạy `make reproduce-day19` rồi mở `artifacts/day-19/drift.html` trong trình duyệt. [Báo cáo HTML ngoại tuyến](reports/day-19/drift.html) và [bảng chỉ số JSON](reports/day-19/drift.json) dùng cùng 413.378 giao dịch Train để đối chiếu với từng tuần Calibration. Evidently chạy trong môi trường riêng. Hai tuần đủ có 21 và 12 cột cảnh báo. Khoảng cuối chưa đủ tuần có 6 cột cảnh báo.
+
+Các cột `id_13`, `id_31`, `M1`, `M2` và `M3` có PSI > 0,2 trong cả ba khoảng. [README Ngày 19](reports/day-19/README.md) trình bày cách tính, tỷ lệ thiếu và giới hạn diễn giải khi chưa có nhãn.
+
 ## Cấu trúc dự án
 
 | Đường dẫn | Nội dung |
@@ -160,6 +167,7 @@ Chạy `uv run --locked --group benchmark make reproduce-day18` để đo lại.
 | `data/`, `artifacts/` | Dữ liệu và tệp kết quả lưu riêng |
 | [app/](app/) | FastAPI, bộ quyết định, chương trình đánh giá, kho đặc trưng Redis và nhật ký Parquet |
 | [benchmarks/](benchmarks/) | Kịch bản Locust gửi giao dịch qua HTTP |
+| [src/monitor.py](src/monitor.py) và [monitoring/](monitoring/) | Giám sát PSI và Wasserstein, môi trường Evidently và kiểm thử |
 
 ## Giới hạn của UID
 

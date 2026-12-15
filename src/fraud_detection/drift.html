@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Biến động dữ liệu theo tuần · IEEE-CIS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#152e42;font:15px/1.5 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{margin:auto;width:min(1390px,93%)}header{background:#0f2c43;color:#fff}
+header>div,.line,.controls,.title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header>div{min-height:58px;font-size:13px;letter-spacing:.4px}header b{display:flex;align-items:center;gap:12px}
+header b:before{content:"";width:23px;height:22px;background:linear-gradient(to top,#53dccc 38%,transparent 38%) left,linear-gradient(to top,#53dccc 68%,transparent 68%) center,linear-gradient(#53dccc,#53dccc) right;background-size:5px 100%;background-repeat:no-repeat}
+header span{color:#c8dce9}h1,h2,p{margin:0}h1{font-size:clamp(25px,3vw,36px);line-height:1.2;letter-spacing:-1px}h2{font-size:19px;letter-spacing:-.3px}
+p,.sub,small,.line{color:#51687a}.title{margin:25px 0 20px}.title p{margin-top:7px}
+.badge{border:1px solid #f1c8b4;background:#fff2e9;color:#973712;border-radius:7px;padding:9px 14px;font-weight:600}
+#weeks,.panels{display:grid;gap:16px}#weeks{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+button,input,select{font:inherit;color:inherit;border:1px solid #cfdbe2;border-radius:7px;background:white;padding:7px 10px}
+button,select,input[type=checkbox],label,summary{cursor:pointer}input[type=checkbox]{accent-color:#08796f}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #2873ba;outline-offset:2px}
+.week,article,details{background:white;border:1px solid #dbe4e9;border-radius:13px;box-shadow:0 2px 5px #10324f05}
+.week{padding:14px 18px;text-align:left}.week:hover{border-color:#088679}.week[aria-pressed=true]{background:#edfaf7;border-color:#00766c;box-shadow:inset 0 0 0 1px #00766c}
+.week[aria-pressed=true] b{color:#006a61}.week em{font-style:normal;color:#80511c;background:#ffeacb;margin-left:8px;font-size:12px;padding:2px 6px;border-radius:4px}
+.week strong{font-size:29px;color:#b5411f}.week .line{font-size:14px}.week b{font-size:16px;color:#203e51}
+.week .line:last-child{margin-top:6px}.week .line span{display:flex;align-items:baseline;gap:6px}
+#period{font-size:13px;margin:9px 0 18px}.panels{grid-template-columns:minmax(300px,28%) minmax(0,1fr);align-items:start}
+article{padding:19px;min-width:0}article p,.controls,.sub,details,.foot{font-size:13px}.controls{margin:14px 0 10px;justify-content:flex-start;gap:10px}
+input[type=search]{flex:1;min-width:125px;max-width:280px}label{display:inline-flex;align-items:center;gap:4px}
+#count{margin-left:auto;color:#51687a}.scroll{max-height:430px;overflow:auto;border-block:1px solid #e2e9ee}
+table{width:100%;border-spacing:0;text-align:right;font-size:13px;white-space:nowrap}th,td{padding:10px 8px;border-bottom:1px solid #edf1f3}
+th{font-size:12px;font-weight:600;color:#476475;background:#f4f7fa;position:sticky;top:0}
+th:first-child,td:first-child{text-align:left;font-weight:600}tbody tr:hover{background:#f5fafb}
+.hot{background:#fff0e8;color:#ac3616;font-weight:600}.ok{color:#087469;font-weight:600}
+#matrix{border-spacing:3px;margin:10px 0 5px}#matrix td,#matrix th{padding:6px 3px;text-align:center;border:0;border-radius:4px}
+#matrix td:first-child,#matrix th:first-child{text-align:left}#matrix th{background:white;position:static}
+#matrix button{padding:0;border:0;background:none;font-weight:600}#matrix button:hover{text-decoration:underline}
+.low,.med,.high,.peak{background:#e5f3f1;color:#176a63}.med{background:#ffe3d0;color:#943c18}.high{background:#f9ae86;color:#612004}.peak{background:#ae3817;color:white}
+.foot{margin-top:10px;color:#52697b}.legend{font-size:12px;display:flex;gap:4px;flex-wrap:wrap}.legend span{padding:3px 7px;border-radius:4px}
+details{margin:16px 0 28px;padding:13px 18px}summary{font-weight:600}details p{margin:8px 0}
+#metrics td:first-child,#metrics th:first-child{position:sticky;left:0;box-shadow:1px 0 0 #edf1f3}
+#metrics td:first-child{background:white}#metrics th:first-child{z-index:2}
+.line h2{color:#152e42}.swipe{display:none}
+@media(max-width:1100px){.panels{grid-template-columns:1fr}#matrix{max-width:650px}#detail{grid-row:1}}
+@media(max-width:840px){.swipe{display:block;margin:7px 0}}
+@media(max-width:670px){.week{padding:9px 12px}.week .line:last-child{margin-top:0}.week strong{font-size:22px}#weeks{gap:8px}article{padding:13px}header>div{padding:10px 0;gap:3px}#count{margin-left:0}.title{margin:17px 0}input[type=search]{max-width:none}.badge{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div><b>IEEE-CIS &nbsp; / &nbsp; GIÁM SÁT ĐẦU VÀO</b><span id="engine"></span></div></header>
+<main>
+<div class="title"><div><h1>Biến động dữ liệu theo tuần</h1><p id="scope"></p></div><div class="badge" id="summary"></div></div>
+<nav id="weeks" aria-label="Chọn tuần để xem chi tiết"></nav>
+<p id="period"></p>
+<div class="panels">
+<article>
+<h2>PSI cao nhất</h2><p>Chọn tên cột để tra cứu. Xếp theo mức cao nhất qua các tuần.</p>
+<div style="overflow:auto"><table id="matrix" aria-label="PSI theo tuần"></table></div>
+<div class="legend" id="legend"></div>
+</article>
+<article id="detail">
+<div class="line"><h2 id="heading"></h2><span class="sub" id="rule"></span></div>
+<div class="controls">
+<input id="query" type="search" aria-label="Tìm cột" placeholder="Tìm cột, ví dụ D11">
+<select id="sort" aria-label="Sắp xếp giảm dần">
+<option value="psi">PSI ↓</option><option value="normalized">W1 chuẩn hóa ↓</option>
+<option value="missing">Thiếu tuần ↓</option><option value="unseen">Mức mới ↓</option>
+</select>
+<label><input type="checkbox" id="only">Chỉ cảnh báo</label><span id="count" aria-live="polite"></span>
+</div>
+<p class="swipe">Cuộn ngang để xem các chỉ số còn lại →</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Bảng chỉ số có thể cuộn">
+<table id="metrics">
+<thead><tr><th>Cột</th><th>PSI</th><th>W1 gốc</th><th>W1 chuẩn</th><th>Thiếu Train</th><th>Thiếu tuần</th><th>Mức mới</th><th>Trạng thái</th></tr></thead>
+<tbody id="body"></tbody>
+</table></div>
+<p class="foot">W1 là khoảng cách Wasserstein của cột số. Mức mới là tỷ lệ giao dịch có giá trị phân loại chưa gặp trên Train. Dấu “—” nghĩa là chỉ số không áp dụng hoặc thiếu dữ liệu để tính.</p>
+</article>
+</div>
+<details><summary>Cách đọc chỉ số và giới hạn của báo cáo</summary>
+<p>PSI đo mức thay đổi phân phối so với cùng một tập Train. Chia cột số theo phân vị Train, tách điểm cắt lặp, giá trị ngoài miền và ô thiếu. Gộp các mức phân loại hiếm dưới <span id="rare"></span> trên Train. Tách riêng giá trị mới và ô thiếu. Quyết định dùng PSI trước khi làm tròn.</p>
+<p>W1 gốc dùng đơn vị của từng cột và loại ô thiếu. W1 chuẩn hóa chia W1 gốc cho độ lệch chuẩn Train với mẫu số tối thiểu 0,001. Khi cột gần như hằng, cần xem cả W1 gốc.</p>
+<p>Ngày giờ đều giả lập. Tuần cuối có thể chưa đủ 7 ngày. Tín hiệu dịch chuyển có thể đi cùng thay đổi tỷ lệ thiếu. Cần nhãn thực tế để kết luận về hiệu năng mô hình.</p>
+</details>
+<noscript>Hãy bật JavaScript để chọn tuần và xem các chỉ số trong tệp này.</noscript>
+</main>
+<script type="application/json" id="data">__DRIFT_DATA__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const {features, weeks, threshold, reference_rows, calibration_rows, evidently, rare_share}=JSON.parse($("data").textContent);
+const text=(id,value)=>$(id).textContent=value;
+const num=(x,d=0)=>x.toLocaleString("vi-VN",{maximumFractionDigits:d,minimumFractionDigits:d});
+const pct=x=>x===null?"—":num(x*100,2)+"%";
+const val=x=>x===null?"—":(x>0 && x<0.00005?"<0,0001":num(x,4));
+const date=s=>s.slice(0,10).split("-").reverse().join("/");
+const short=s=>date(s).slice(0,5);
+const instant=s=>date(s)+" "+s.slice(11);
+const peak=f=>Math.max(...f.weeks.map(w=>w.psi));
+const total=features.filter(f=>f.weeks.some(w=>w.alert)).length;
+const repeated=features.filter(f=>f.weeks.every(w=>w.alert)).length;
+let current=0;
+text("engine","Evidently "+evidently+"  ·  Báo cáo ngoại tuyến");
+text("scope",num(reference_rows)+" giao dịch Train  ·  "+num(calibration_rows)+" giao dịch Calibration  ·  "+features.length+" cột");
+text("summary",total+" cột từng vượt ngưỡng  ·  "+repeated+" cột vượt mọi tuần");
+text("rule","Cảnh báo khi PSI > "+num(threshold,1));
+text("rare",pct(rare_share));
+const band=x=>x<=threshold?"low":x<0.4?"med":x<1?"high":"peak";
+function cell(row,value,style=""){
+  const td=row.insertCell(); td.className=style; td.textContent=value; return td;
+}
+function render(){
+  const q=$("query").value.trim().toLowerCase(), key=$("sort").value;
+  const rows=features.filter(f=>f.name.toLowerCase().includes(q) && (!$("only").checked||f.weeks[current].alert));
+  rows.sort((a,b)=>(b.weeks[current][key]??-1)-(a.weeks[current][key]??-1));
+  text("count",rows.length+" / "+features.length+" cột");
+  $("body").replaceChildren();
+  for(const f of rows){
+    const w=f.weeks[current], tr=$("body").insertRow();
+    cell(tr,f.name); cell(tr,val(w.psi),w.alert?"hot":"").title=String(w.psi);
+    cell(tr,val(w.wasserstein)); cell(tr,val(w.normalized));
+    cell(tr,pct(f.train_missing)); cell(tr,pct(w.missing)); cell(tr,pct(w.unseen));
+    cell(tr,w.alert?"Cảnh báo":"Trong ngưỡng",w.alert?"hot":"ok");
+  }
+  if(!rows.length) cell($("body").insertRow(),"Không có cột phù hợp.").colSpan=8;
+  document.querySelector(".scroll").scrollTop=0;
+}
+function selectWeek(i){
+  current=i;
+  const w=weeks[i];
+  [...$("weeks").children].forEach((b,j)=>b.setAttribute("aria-pressed",i===j));
+  text("heading","Chi tiết tuần "+(i+1));
+  text("period","Thời gian giả lập của tuần "+(i+1)+"  ·  Từ "+instant(w.start)+" đến trước "+instant(w.end_exclusive));
+  render();
+}
+weeks.forEach((w,i)=>{
+  const b=document.createElement("button"); b.className="week";
+  b.innerHTML='<div class="line"><b>Tuần '+(i+1)+(w.partial?'<em>Chưa đủ tuần</em>':'')+'</b><span>'+short(w.start)+' – '+short(w.end_exclusive)+'</span></div>'+
+    '<div class="line"><span><strong>'+w.alerts+'</strong> cột cảnh báo</span>'+num(w.rows)+' giao dịch</div>';
+  b.onclick=()=>selectWeek(i); $("weeks").append(b);
+});
+const table=$("matrix");
+const header=table.createTHead().insertRow();
+for(const value of ["Cột",...weeks.map((_,i)=>"T"+(i+1))]){
+  const th=document.createElement("th"); th.textContent=value; header.append(th);
+}
+const matrixBody=table.createTBody();
+for(const f of [...features].sort((a,b)=>peak(b)-peak(a)).slice(0,10)){
+  const tr=matrixBody.insertRow(), button=document.createElement("button");
+  button.textContent=f.name;
+  button.onclick=()=>{$("query").value=f.name; $("only").checked=false; render(); $("query").focus()};
+  cell(tr,"").append(button);
+  for(const w of f.weeks) cell(tr,num(w.psi,3),band(w.psi)).title=String(w.psi);
+}
+for(const [style,label] of [["low","≤ "+num(threshold,1)],["med","> "+num(threshold,1)],["high","≥ 0,4"],["peak","≥ 1"]]){
+  const span=document.createElement("span"); span.className=style; span.textContent=label; $("legend").append(span);
+}
+for(const id of ["query","sort","only"]) $(id).addEventListener("input",render);
+selectWeek(0);
+</script>
+</body>
+</html>
