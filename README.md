@@ -46,6 +46,7 @@ Kaggle phiên 21 đã chấm một lần trên **118.108 giao dịch Test**, g�
 | Ngày 13 | [Đánh giá cuối B0 đến M4](reports/day-13/README.md) | Chấm Test một lần. M3 giảm 4,75% so với B2. M4 giảm 37,15% theo giả định xác thực |
 | Ngày 14 | [Redis Feature Store](reports/day-14/README.md) | Cả 58 đặc trưng trực tuyến khớp Polars trên 4.096 giao dịch đầu Train. Sai số tuyệt đối lớn nhất bằng 0 |
 | Ngày 15 | [Đối chiếu Redis với Polars](reports/day-15/README.md) | Khớp 58 đặc trưng trên 1.000 giao dịch ngẫu nhiên và toàn bộ 413.378 giao dịch Train. Sai số tuyệt đối lớn nhất bằng 0 |
+| Ngày 16 | [FastAPI và chính sách M4](reports/day-16/README.md) | API khớp 256/256 quyết định đầu Calibration trên Kaggle, gồm 211 duyệt, 40 xác thực và 5 chặn |
 
 Mỗi ngày có một báo cáo tại `reports/day-XX/README.md`. Mỗi phần được cập nhật ngay khi hoàn thành, kèm tệp đã tạo, cách kiểm tra, kết quả và việc còn chờ.
 
@@ -117,7 +118,18 @@ Nếu đã có `merged.parquet` và `split_index.parquet` của Ngày 2 trong `d
 - `uv run --locked make reproduce-day14` kiểm tra phần đầu Train và [cách lưu lịch sử trên Redis](reports/day-14/README.md).
 - `uv run --locked make reproduce-day15` đối chiếu [mẫu ngẫu nhiên và toàn bộ Train](reports/day-15/README.md) với ngưỡng sai số tuyệt đối dưới `1e-6`.
 
-Dừng dịch vụ bằng `docker compose stop redis`.
+Nếu chạy API, giữ Redis hoạt động. Khi dùng xong, dừng Redis bằng `docker compose stop redis`.
+
+### Chạy API quyết định giao dịch
+
+Đặt `lightgbm.txt`, `encoder.json`, `calibrator.json` và `config.yaml` của Kaggle Output phiên 21 trong `artifacts/kaggle/output-v21/`. Các tệp này được giữ riêng. API kiểm tra mã SHA-256 trước khi nhận giao dịch.
+
+```powershell
+docker compose up -d --wait redis
+uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Mở [Swagger](http://127.0.0.1:8000/docs) hoặc [kiểm tra dịch vụ](http://127.0.0.1:8000/health). `POST /score` nhận dữ liệu thô và trả xác suất trước và sau Platt, quyết định M4, chi phí kỳ vọng và thông tin lịch sử UID. Xem [giao dịch mẫu, cách xử lý lỗi và cách tái lập Ngày 16](reports/day-16/README.md).
 
 ## Cấu trúc dự án
 
@@ -129,7 +141,7 @@ Dừng dịch vụ bằng `docker compose stop redis`.
 | [notebooks/](notebooks/) | Notebook điều phối và hướng dẫn Kaggle |
 | [reports/](reports/) | Báo cáo theo ngày và từng phần |
 | `data/`, `artifacts/` | Dữ liệu và tệp kết quả lưu riêng |
-| [app/](app/) | Bộ quyết định, chương trình đánh giá chính sách và kho đặc trưng Redis |
+| [app/](app/) | FastAPI, bộ quyết định, chương trình đánh giá chính sách và kho đặc trưng Redis |
 
 ## Giới hạn của UID
 

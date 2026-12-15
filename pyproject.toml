@@ -5,16 +5,19 @@ description = "Cost-sensitive fraud detection on IEEE-CIS transactions"
 requires-python = ">=3.11"
 dependencies = [
     "catboost>=1.2.8,<2",
+    "fastapi>=0.115,<1",
     "lightgbm>=4.6,<5",
     "matplotlib>=3.9,<4",
     "mlflow-skinny>=3.5,<3.6",
     "numpy>=1.26,<3",
     "optuna>=4.4,<5",
     "polars>=1.35,<2",
+    "pydantic>=2.10,<3",
     "pyopencl>=2025.2,<2027",
     "pyyaml>=6.0.2,<7",
     "redis>=5.2,<7",
     "scikit-learn>=1.7,<1.8",
+    "uvicorn>=0.34,<1",
     "xgboost>=3.1,<4",
 ]
 
@@ -27,6 +30,7 @@ module-name = "fraud_detection"
 
 [dependency-groups]
 dev = [
+    "httpx2",
     "pre-commit>=4,<5",
     "pytest>=8,<10",
     "ruff>=0.14,<1",

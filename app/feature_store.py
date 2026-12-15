@@ -15,6 +15,7 @@ from fraud_detection.split import KEYS
 from fraud_detection.uid import SECONDS_PER_DAY, UID_FIELDS, with_uid
 
 SCRIPT = Path(__file__).with_suffix(".lua").read_text(encoding="utf-8")
+RAW_FIELDS = [*KEYS, *UID_FIELDS, AMOUNT, "DeviceInfo", "ProductCD"]
 WINDOW_WIDTHS = WINDOWS | AMOUNT_WINDOWS
 TTL_SECONDS = max(WINDOW_WIDTHS.values()) + SECONDS_PER_DAY
 FEATURES = [name for group in feature_groups().values() for name in group]

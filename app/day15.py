@@ -8,15 +8,14 @@ from random import Random
 import polars as pl
 
 from app.day14 import TOLERANCE, compare, temporary_store
-from app.feature_store import FEATURES, FeatureStore, connect
+from app.feature_store import FEATURES, RAW_FIELDS, FeatureStore, connect
 from fraud_detection.behavior import behavior_features
 from fraud_detection.config import load_config
 from fraud_detection.day02 import ensure_split, sha256
 from fraud_detection.split import KEYS
-from fraud_detection.uid import UID_FIELDS, with_uid
+from fraud_detection.uid import with_uid
 
 SAMPLE_SIZE = 1_000
-RAW_FIELDS = [*KEYS, *UID_FIELDS, "TransactionAmt", "DeviceInfo", "ProductCD"]
 
 
 def train_events(data_dir: Path, config: dict) -> pl.DataFrame:

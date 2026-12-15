@@ -1,0 +1,16 @@
+{
+  "split": "calibration",
+  "rows": 256,
+  "model_inputs_per_row": 432,
+  "max_abs_error": {
+    "raw_probability": 0.0,
+    "fraud_probability": 1.1102230246251565e-16
+  },
+  "tolerance_exclusive": 1e-12,
+  "matched_actions": {
+    "APPROVE": 211,
+    "BLOCK": 5,
+    "STEP_UP": 40
+  },
+  "history_rows_matched": 256
+}
