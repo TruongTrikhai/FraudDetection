@@ -68,6 +68,8 @@ uv run --locked pytest -q tests/test_calibration.py
 
 Để dùng thư mục nguồn khác, truyền `DAY09_DIR=...` khi chạy Make và `--day09-dir ...` khi kiểm tra. Có thể thêm `--report-dir ...` để kiểm tra bản tải về. Bước kiểm tra nạp lại từng bộ tham số và tính lại điểm, chỉ số và mã băm mà không huấn luyện.
 
+Kaggle phiên 15 dừng khi Matplotlib trong môi trường riêng nhận cấu hình hiển thị của notebook. Lệnh `make reproduce` đặt `MPLBACKEND=Agg` cho tiến trình tạo PNG để tách bước xuất tệp khỏi giao diện notebook.
+
 | Tệp trong Output | Mục đích |
 | --- | --- |
 | `calibration_oof.parquet` | Dùng cột `platt` cho Ngày 11. Đối chiếu với `raw`, `isotonic` trên cùng giao dịch. Có khóa, số tiền, nhãn và số thứ tự khối chấm. |
