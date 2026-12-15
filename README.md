@@ -2,7 +2,7 @@
 
 [![Python CI](https://github.com/TruongTrikhai/FraudDetection/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TruongTrikhai/FraudDetection/actions/workflows/ci.yml)
 
-Dự án phát hiện gian lận trên giao dịch IEEE-CIS. Mục tiêu là so sánh chi phí bỏ sót gian lận và chặn nhầm giao dịch hợp lệ. **Ngày 10** so sánh xác suất thô của LightGBM với Platt và Isotonic trên các khối thời gian trong Calibration. Test dành cho Ngày 13.
+Dự án phát hiện gian lận trên giao dịch IEEE-CIS. Mục tiêu là so sánh chi phí bỏ sót gian lận và chặn nhầm giao dịch hợp lệ. **Ngày 11** so sánh ngưỡng cố định M2 và ngưỡng theo giá trị giao dịch M3 trên cùng xác suất Platt trong Calibration. Test dành cho Ngày 13.
 
 ## Tiến độ
 
@@ -18,6 +18,7 @@ Dự án phát hiện gian lận trên giao dịch IEEE-CIS. Mục tiêu là so 
 | Ngày 8 | [Kiểm tra rò rỉ và so sánh từng nhóm](reports/day-08/README.md) | Lịch sử Train giữ nguyên khi thay đổi tương lai. B2 có chi phí thấp nhất trên Calibration |
 | Ngày 9 | [Optuna, kiểm định theo thời gian và chọn mô hình](reports/day-09/README.md) | 60 lần thử trên GPU T4. LightGBM giảm 3,80% chi phí kiểm định trong Train. B2 rẻ hơn 795,68 USD trên Calibration |
 | Ngày 10 | [Hiệu chỉnh xác suất và biểu đồ độ tin cậy](reports/day-10/README.md) | Platt có Brier thấp nhất trên 35.433 dòng ngoài mẫu. Điểm thô có ECE thấp nhất với 10 khoảng |
+| Ngày 11 | [Ngưỡng động và chi phí M2, M3](reports/day-11/README.md) | M3 giảm 1.032,00 USD (0,86%) trên 35.433 giao dịch. Khoảng 95% chứa 0, chưa thể kết luận M3 tốt hơn trên dữ liệu mới |
 
 Mỗi ngày có một báo cáo tại `reports/day-XX/README.md`. Mỗi phần được cập nhật ngay khi hoàn thành, kèm tệp đã tạo, cách kiểm tra, kết quả và việc còn chờ.
 
@@ -43,6 +44,8 @@ Mỗi ngày có một báo cáo tại `reports/day-XX/README.md`. Mỗi phần �
 
 [Notebook Ngày 10](notebooks/09_calibration.ipynb) giữ nguyên điểm LightGBM của phiên GPU 14. Mỗi bộ hiệu chỉnh chỉ học trên lịch sử trước khối chấm. Giữ riêng xác suất ngoài mẫu để phân tích trên Calibration và bộ Platt học lại trên toàn bộ Calibration để dùng cho giao dịch về sau.
 
+[Notebook Ngày 11](notebooks/10_decision_engine.ipynb) tái lập xác suất Platt của phiên 16. M2 khóa ngưỡng 16,27% trên 23.621 dòng đầu. [Bộ quyết định M3](app/decision_engine.py) tính ngưỡng riêng cho từng giao dịch. Trên ba khối tiếp theo, M3 chặn nhầm ít hơn 62 giao dịch và bỏ lọt thêm 11 ca gian lận. Xem [chi phí và giới hạn của phép so sánh](reports/day-11/README.md).
+
 Xem [hướng dẫn chạy riêng trên Kaggle](notebooks/README.md) để thêm dữ liệu cuộc thi, chạy lại và lưu Output. GitHub chỉ nhận mã nguồn, cấu hình và tài liệu. Không đưa dữ liệu thi hoặc tệp Parquet lên repo.
 
 ## Chạy trên máy cá nhân
@@ -64,9 +67,9 @@ uv run --locked ruff format --check .
 uv run --locked pytest
 ```
 
-Huấn luyện bằng [GPU trên Kaggle](notebooks/README.md). Lệnh `uv run --locked make reproduce` dùng GPU OpenCL hỗ trợ FP64 và đầu ra phiên 14 ở `artifacts/day-09-gpu/` để ghi báo cáo vào `artifacts/day-10/README.md`. Trên Windows có MinGW, dùng `mingw32-make`. Máy chỉ kiểm thử hoặc kiểm tra lại kết quả không cần GPU.
+Huấn luyện bằng [GPU trên Kaggle](notebooks/README.md). Lệnh `uv run --locked make reproduce` dùng GPU OpenCL hỗ trợ FP64 và đầu ra phiên 14 ở `artifacts/day-09-gpu/` để ghi báo cáo vào `artifacts/day-11/README.md`. Trên Windows có MinGW, dùng `mingw32-make`. Máy chỉ kiểm thử hoặc kiểm tra lại kết quả không cần GPU.
 
-Để kiểm tra xác suất và chỉ số đã lưu, chạy `uv run --locked python -X utf8 -m fraud_detection.day10 --verify-only`. Có thể thêm `--report-dir` trỏ tới thư mục Output đã tải về. Để chạy riêng một ngày từ Ngày 2 đến Ngày 9, dùng đích Make tương ứng. Khi chạy lại Ngày 9, dùng `reproduce-day09 REPORT_DIR=artifacts/day-09-new` để bảo toàn bản gốc phiên 14.
+Để kiểm tra xác suất, quyết định và chỉ số đã lưu, chạy `uv run --locked python -X utf8 -m app.day11 --verify-only`. Có thể thêm `--report-dir` trỏ tới thư mục Output đã tải về. Để chạy riêng một ngày từ Ngày 2 đến Ngày 10, dùng đích Make tương ứng, ví dụ `make reproduce-day10`. Khi chạy lại Ngày 9, dùng `reproduce-day09 REPORT_DIR=artifacts/day-09-new` để bảo toàn bản gốc phiên 14.
 
 ## Cấu trúc dự án
 

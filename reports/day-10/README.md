@@ -61,7 +61,7 @@ Chạy [notebook Ngày 10](../../notebooks/09_calibration.ipynb) theo [hướng 
 
 ```powershell
 uv sync --locked
-uv run --locked make reproduce
+uv run --locked make reproduce-day10
 uv run --locked python -X utf8 -m fraud_detection.day10 --verify-only
 uv run --locked pytest -q tests/test_calibration.py
 ```
