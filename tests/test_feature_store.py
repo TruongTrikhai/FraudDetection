@@ -1,32 +1,16 @@
 """Integration checks against a dedicated, short-lived namespace on real Redis."""
 
-import os
 from concurrent.futures import ThreadPoolExecutor
 
 import polars as pl
 import pytest
-from redis.exceptions import ConnectionError as RedisConnectionError
 from redis.exceptions import ResponseError
-from redis.exceptions import TimeoutError as RedisTimeoutError
 
-from app.day14 import compare, temporary_store
-from app.feature_store import FEATURES, TTL_SECONDS, FeatureStore, connect
+from app.day14 import compare
+from app.feature_store import FEATURES, TTL_SECONDS, FeatureStore
 from fraud_detection.behavior import behavior_features
 from fraud_detection.uid import SECONDS_PER_DAY as DAY
 from fraud_detection.uid import with_uid
-
-
-@pytest.fixture
-def store():
-    with connect() as client:
-        try:
-            client.ping()
-        except (RedisConnectionError, RedisTimeoutError):
-            if os.getenv("FRAUD_REDIS_REQUIRED") == "1":
-                raise
-            pytest.skip("Start Redis with docker compose up -d --wait redis")
-        with temporary_store(client) as isolated:
-            yield isolated
 
 
 def event(identifier, second, amount=1.0, uid="u", device="d", product="W"):

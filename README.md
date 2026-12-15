@@ -45,6 +45,7 @@ Kaggle phiên 21 đã chấm một lần trên **118.108 giao dịch Test**, g�
 | Ngày 12 | [Ba hành động và độ nhạy](reports/day-12/README.md) | M4 xác thực 12,86% giao dịch ở kịch bản cơ sở. Chi phí mô phỏng thấp hơn M3 44.700,70 USD (37,39%) |
 | Ngày 13 | [Đánh giá cuối B0 đến M4](reports/day-13/README.md) | Chấm Test một lần. M3 giảm 4,75% so với B2. M4 giảm 37,15% theo giả định xác thực |
 | Ngày 14 | [Redis Feature Store](reports/day-14/README.md) | Cả 58 đặc trưng trực tuyến khớp Polars trên 4.096 giao dịch đầu Train. Sai số tuyệt đối lớn nhất bằng 0 |
+| Ngày 15 | [Đối chiếu Redis với Polars](reports/day-15/README.md) | Khớp 58 đặc trưng trên 1.000 giao dịch ngẫu nhiên và toàn bộ 413.378 giao dịch Train. Sai số tuyệt đối lớn nhất bằng 0 |
 
 Mỗi ngày có một báo cáo tại `reports/day-XX/README.md`. Mỗi phần được cập nhật ngay khi hoàn thành, kèm tệp đã tạo, cách kiểm tra, kết quả và việc còn chờ.
 
@@ -108,10 +109,15 @@ Từ Ngày 14, các kiểm thử tích hợp cần Docker Compose. Nếu Redis c
 ```powershell
 docker compose up -d --wait redis
 $env:FRAUD_REDIS_REQUIRED = "1"
-uv run --locked pytest -q tests/test_feature_store.py
+uv run --locked pytest -q tests/test_feature_store.py tests/test_parity.py
 ```
 
-Nếu đã có `merged.parquet` và `split_index.parquet` của Ngày 2 trong `data/interim/`, chạy `uv run --locked make reproduce-day14` để đối chiếu với Polars trên phần đầu Train. Xem [cách lưu lịch sử và giới hạn của phép kiểm tra](reports/day-14/README.md). Dừng dịch vụ bằng `docker compose stop redis`.
+Nếu đã có `merged.parquet` và `split_index.parquet` của Ngày 2 trong `data/interim/`, dùng một trong hai lệnh sau.
+
+- `uv run --locked make reproduce-day14` kiểm tra phần đầu Train và [cách lưu lịch sử trên Redis](reports/day-14/README.md).
+- `uv run --locked make reproduce-day15` đối chiếu [mẫu ngẫu nhiên và toàn bộ Train](reports/day-15/README.md) với ngưỡng sai số tuyệt đối dưới `1e-6`.
+
+Dừng dịch vụ bằng `docker compose stop redis`.
 
 ## Cấu trúc dự án
 

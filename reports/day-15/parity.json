@@ -1,0 +1,17 @@
+{
+  "seed": 42,
+  "tolerance_exclusive": 1e-06,
+  "features": 58,
+  "sample_rows": 1000,
+  "sample_cells": 58000,
+  "sample_nulls": 26133,
+  "sample_missing_uid": 122,
+  "sample_new_uid": 356,
+  "sample_returning_uid": 522,
+  "sample_tied_seconds_rows": 67,
+  "sample_max_abs_error": 0.0,
+  "history_rows": 413378,
+  "history_cells": 23975924,
+  "history_max_abs_error": 0.0,
+  "redis_version": "7.4.12"
+}

@@ -26,9 +26,13 @@ def temporary_store(client: Redis) -> Iterator[FeatureStore]:
     try:
         yield store
     finally:
-        keys = list(client.scan_iter(match=f"{store.namespace}:*", count=512))
-        for start in range(0, len(keys), 512):
-            client.unlink(*keys[start : start + 512])
+        cursor = 0
+        while True:
+            cursor, keys = client.scan(cursor, match=f"{store.namespace}:*", count=1024)
+            if keys:
+                client.unlink(*keys)
+            if not cursor:
+                break
 
 
 def train_prefix(data_dir: Path) -> pl.DataFrame:
@@ -49,6 +53,9 @@ def compare(online: pl.DataFrame, offline: pl.DataFrame) -> float:
     """Check keys, dtypes, null positions and integer values before decimal errors."""
     assert_frame_equal(online, offline, rel_tol=0, abs_tol=TOLERANCE)
     floats = [name for name in FEATURES if offline.schema[name].is_float()]
+    for frame in (online, offline):
+        if not all(frame.select(pl.col(floats).is_finite().all()).row(0)):
+            raise ValueError("Non-finite feature value")
     error = max((online[c] - offline[c]).abs().max() or 0.0 for c in floats)
     if not error < TOLERANCE:
         raise ValueError("Feature difference reached the absolute tolerance")
