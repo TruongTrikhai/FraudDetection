@@ -48,6 +48,7 @@ Kaggle phiên 21 đã chấm một lần trên **118.108 giao dịch Test**, g�
 | Ngày 15 | [Đối chiếu Redis với Polars](reports/day-15/README.md) | Khớp 58 đặc trưng trên 1.000 giao dịch ngẫu nhiên và toàn bộ 413.378 giao dịch Train. Sai số tuyệt đối lớn nhất bằng 0 |
 | Ngày 16 | [FastAPI và chính sách M4](reports/day-16/README.md) | API khớp 256/256 quyết định đầu Calibration trên Kaggle, gồm 211 duyệt, 40 xác thực và 5 chặn |
 | Ngày 17 | [Giải thích điểm rủi ro](reports/day-17/README.md) | Đối chiếu tổng đóng góp trên 59.054 giao dịch Calibration. Cả 768 lý do trong 256 phản hồi API khớp thứ tự và giá trị |
+| Ngày 18 | [Độ trễ API và nhật ký quyết định](reports/day-18/README.md) | Đo 10.000 yêu cầu sau khởi động. Với 4 người dùng đồng thời, p95 là 26,75 ms và thông lượng đạt 184,31 yêu cầu/giây trên máy thử |
 
 Mỗi ngày có một báo cáo tại `reports/day-XX/README.md`. Mỗi phần được cập nhật ngay khi hoàn thành, kèm tệp đã tạo, cách kiểm tra, kết quả và việc còn chờ.
 
@@ -134,6 +135,19 @@ Mở [Swagger](http://127.0.0.1:8000/docs) hoặc [kiểm tra dịch vụ](http:
 
 Từ Ngày 17, `explanation.reasons` liệt kê tối đa ba cột làm tăng điểm thô của LightGBM nhiều nhất. Mỗi lý do có nhãn tiếng Việt và mức đóng góp trên thang log-odds. Các cột ẩn danh dùng chung mã `ANONYMOUS`. Xem [cách đọc lời giải thích và kiểm tra tổng](reports/day-17/README.md).
 
+### Độ trễ và nhật ký quyết định
+
+API ghi từng quyết định hợp lệ vào hàng đợi trong RAM. Luồng nền ghi Parquet theo lô vào `artifacts/decision-log/`. Dừng Uvicorn bình thường để ghi nốt lô cuối. Nếu tiến trình bị dừng đột ngột, các bản ghi còn trong RAM có thể bị mất.
+
+Đã đo `POST /score` trên máy Windows 11, CPU i5-12500H, Redis trong Docker Desktop, với SHAP và ghi log nền đang bật.
+
+| Người dùng Locust | Yêu cầu sau khởi động | p50 (ms) | p95 (ms) | p99 (ms) | Lỗi HTTP |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 2.000 | 9,87 | 13,14 | 16,21 | 0 |
+| 4 | 8.000 | 20,94 | 26,75 | 34,50 | 0 |
+
+Chạy `uv run --locked --group benchmark make reproduce-day18` để đo lại. Xem [cấu hình máy và độ trễ từng bước](reports/day-18/README.md) cùng [số liệu tổng hợp](reports/day-18/benchmark.json).
+
 ## Cấu trúc dự án
 
 | Đường dẫn | Nội dung |
@@ -144,7 +158,8 @@ Từ Ngày 17, `explanation.reasons` liệt kê tối đa ba cột làm tăng đ
 | [notebooks/](notebooks/) | Notebook điều phối và hướng dẫn Kaggle |
 | [reports/](reports/) | Báo cáo theo ngày và từng phần |
 | `data/`, `artifacts/` | Dữ liệu và tệp kết quả lưu riêng |
-| [app/](app/) | FastAPI, bộ quyết định, chương trình đánh giá chính sách và kho đặc trưng Redis |
+| [app/](app/) | FastAPI, bộ quyết định, chương trình đánh giá, kho đặc trưng Redis và nhật ký Parquet |
+| [benchmarks/](benchmarks/) | Kịch bản Locust gửi giao dịch qua HTTP |
 
 ## Giới hạn của UID
 

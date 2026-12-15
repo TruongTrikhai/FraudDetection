@@ -3,12 +3,14 @@
 from unittest.mock import Mock
 
 import numpy as np
+import polars as pl
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 from redis.exceptions import ConnectionError as RedisConnectionError
 from redis.exceptions import ResponseError
 
+from app.decision_log import STAGES, LogUnavailable
 from app.main import create_app
 from app.schemas import MODEL_FIELDS, Transaction
 from app.scoring import Scorer, load_scorer
@@ -55,10 +57,10 @@ def scorer():
 
 
 @pytest.fixture
-def api(monkeypatch, store, scorer):
+def api(monkeypatch, store, scorer, tmp_path):
     loader = Mock(return_value=scorer)
     monkeypatch.setattr("app.main.load_scorer", loader)
-    with TestClient(create_app(store=store)) as client:
+    with TestClient(create_app(store=store, log_dir=tmp_path)) as client:
         yield client
     loader.assert_called_once()
 
@@ -70,6 +72,38 @@ def test_contract_and_health(api):
     assert len(schema["properties"]) == 433
     assert set(schema["required"]) == {"TransactionID", "TransactionDT", "TransactionAmt"}
     assert schema["additionalProperties"] is False
+
+
+def test_api_persists_only_accepted_decisions_with_stage_durations(
+    tmp_path, scorer, store, monkeypatch
+):
+    monkeypatch.setattr("app.main.load_scorer", lambda folder: scorer)
+    with TestClient(create_app(store=store, log_dir=tmp_path)) as client:
+        accepted = client.post("/score", json=RAW).json()
+        assert client.post("/score", json=RAW).status_code == 409
+        assert client.post("/score", json={**RAW, "isFraud": 1}).status_code == 422
+        scorer.model.predict.return_value = np.array([np.nan])
+        assert client.post("/score", json={**RAW, "TransactionID": 2}).status_code == 503
+
+    log = pl.read_parquet(tmp_path / "*.parquet")
+    assert log.height == 1
+    assert not set(log.columns) & {"DeviceInfo", "card1", "addr1", "D1", "uid", "isFraud"}
+    row = log.row(0, named=True)
+    for key in ("TransactionID", "action", "fraud_probability", "expected_costs_usd", "history"):
+        assert row[key] == accepted[key]
+    assert row["reasons"] == accepted["explanation"]["reasons"]
+    assert all(np.isfinite(row[name]) and row[name] >= 0 for name in STAGES)
+    assert row["feature_store_ms"] >= row["redis_ms"] > 0
+    assert row["recorded_at"].tzinfo is not None
+
+
+def test_log_unavailable_prevents_redis_mutation(api, store, scorer, monkeypatch):
+    log = api.app.state.decision_log
+    monkeypatch.setattr(log, "check", Mock(side_effect=LogUnavailable("DECISION_LOG_UNAVAILABLE")))
+    assert api.get("/health").status_code == 503
+    assert api.post("/score", json=RAW).status_code == 503
+    assert not list(store.client.scan_iter(match=store.namespace + ":*"))
+    scorer.model.predict.assert_not_called()
 
 
 @pytest.mark.parametrize(

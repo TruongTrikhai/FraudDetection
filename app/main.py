@@ -2,6 +2,7 @@
 
 from contextlib import asynccontextmanager
 from pathlib import Path
+from time import perf_counter_ns
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -9,9 +10,10 @@ from fastapi.responses import JSONResponse
 from lightgbm.basic import LightGBMError
 from redis.exceptions import RedisError, ResponseError
 
+from app.decision_log import DecisionLog, LogUnavailable, log_record
 from app.feature_store import RAW_FIELDS, FeatureStore
 from app.schemas import Decision, Transaction
-from app.scoring import artifact_dir, load_scorer
+from app.scoring import ROOT, artifact_dir, load_scorer
 
 
 class ScoreResponse(JSONResponse):
@@ -22,7 +24,9 @@ class ScoreResponse(JSONResponse):
         self.headers["content-type"] = "application/json; charset=utf-8"
 
 
-def create_app(*, directory: Path | None = None, store: FeatureStore | None = None) -> FastAPI:
+def create_app(
+    *, directory: Path | None = None, store: FeatureStore | None = None, log_dir: Path | None = None
+) -> FastAPI:
     @asynccontextmanager
     async def lifespan(api: FastAPI):
         api.state.scorer = load_scorer(directory or artifact_dir())
@@ -30,12 +34,18 @@ def create_app(*, directory: Path | None = None, store: FeatureStore | None = No
         try:
             history.client.ping()
             api.state.store = history
-            yield
+            with DecisionLog(log_dir or ROOT / "artifacts/decision-log") as log:
+                api.state.decision_log = log
+                yield
         finally:
             if store is None:
                 history.client.close()
 
-    api = FastAPI(title="Fraud Detection · M4", version="1.1", lifespan=lifespan)
+    api = FastAPI(title="Fraud Detection · M4", version="1.2", lifespan=lifespan)
+
+    @api.exception_handler(LogUnavailable)
+    async def log_unavailable(request: Request, exc: LogUnavailable):
+        return JSONResponse(status_code=503, content={"detail": str(exc)})
 
     @api.exception_handler(RequestValidationError)
     async def invalid_input(request: Request, exc: RequestValidationError):
@@ -48,7 +58,8 @@ def create_app(*, directory: Path | None = None, store: FeatureStore | None = No
 
     @api.get("/health")
     def health(request: Request):
-        """Readiness of the frozen M4 artifacts and Redis connection."""
+        """Readiness of the model, decision log and Redis connection."""
+        request.app.state.decision_log.check()
         try:
             request.app.state.store.client.ping()
         except RedisError as exc:
@@ -61,8 +72,22 @@ def create_app(*, directory: Path | None = None, store: FeatureStore | None = No
         # Pydantic enforces hard input rules before any Redis operation.
         raw = transaction.model_dump(exclude_none=True)
         state = request.app.state
+        timings = {}
+        with state.decision_log.reserve() as record:
+            start = perf_counter_ns()
+            history = record_history(state.store, raw, timings)
+            timings["feature_store_ms"] = (perf_counter_ns() - start) / 1e6
+            try:
+                decision = state.scorer.score(raw, history, timings=timings)
+            except (LightGBMError, ValueError, ArithmeticError) as exc:
+                # The Lua write has committed. Never retry or fabricate an approval.
+                raise HTTPException(503, "SCORING_FAILED_AFTER_RECORDING") from exc
+            record.update(log_record(raw, decision, timings))
+            return decision
+
+    def record_history(store, raw, timings):
         try:
-            history = state.store.process({name: raw.get(name) for name in RAW_FIELDS})
+            return store.process({name: raw.get(name) for name in RAW_FIELDS}, timings=timings)
         except ResponseError as exc:
             for code in ("DUPLICATE_TRANSACTION", "OUT_OF_ORDER"):
                 if code in str(exc):
@@ -72,12 +97,6 @@ def create_app(*, directory: Path | None = None, store: FeatureStore | None = No
             raise HTTPException(503, "REDIS_UNAVAILABLE") from exc
         except RedisError as exc:
             raise HTTPException(503, "REDIS_UNAVAILABLE") from exc
-
-        try:
-            return state.scorer.score(raw, history)
-        except (LightGBMError, ValueError, ArithmeticError) as exc:
-            # The Lua write has committed. Never retry or fabricate an approval.
-            raise HTTPException(503, "SCORING_FAILED_AFTER_RECORDING") from exc
 
     return api
 

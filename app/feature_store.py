@@ -5,6 +5,7 @@ import os
 import re
 from collections.abc import Mapping
 from pathlib import Path
+from time import perf_counter_ns
 
 import polars as pl
 from redis import Redis
@@ -111,25 +112,30 @@ class FeatureStore:
             kinds += prefix[0].upper()
         return keys, [row[TIME], row[AMOUNT], TTL_SECONDS, kinds, *WINDOW_WIDTHS.values()]
 
-    def process(self, transaction: Mapping) -> dict:
+    def process(self, transaction: Mapping, *, timings: dict | None = None) -> dict:
         """Read pre-event features and record the event, returning only model inputs."""
         frame = pl.DataFrame([dict(transaction)])
-        return self.process_batch(frame).drop(KEYS).row(0, named=True)
+        return self.process_batch(frame, timings=timings).drop(KEYS).row(0, named=True)
 
-    def process_batch(self, frame: pl.DataFrame) -> pl.DataFrame:
+    def process_batch(self, frame: pl.DataFrame, *, timings: dict | None = None) -> pl.DataFrame:
         """Replay in (second, ID) order. Pipelining batches I/O, not atomicity."""
         data = _prepare(frame)
         output = []
+        redis_ns = 0
         for chunk in data.iter_slices(256):
             rows = chunk.to_dicts()
             with self.client.pipeline(transaction=False) as pipe:
                 for row in rows:
                     keys, args = self._request(row)
                     self._script(keys=keys, args=args, client=pipe)
+                start = perf_counter_ns()
                 replies = pipe.execute()
+                redis_ns += perf_counter_ns() - start
             refs = pl.DataFrame(
                 [_references(row, reply) for row, reply in zip(rows, replies, strict=True)],
                 schema=REFERENCES,
             )
             output.append(chunk.hstack(refs).with_columns(COMPARISONS).select(*KEYS, *FEATURES))
+        if timings is not None:
+            timings["redis_ms"] = redis_ns / 1e6
         return pl.concat(output)

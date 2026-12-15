@@ -4,6 +4,7 @@ import argparse
 import json
 from collections import Counter
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 import polars as pl
@@ -66,8 +67,8 @@ def verify_api(
 ) -> tuple[dict, list[dict]]:
     history = behavior_features(with_uid(events)).select(*History.model_fields)
     responses = []
-    with connect() as client, temporary_store(client) as store:
-        api = create_app(directory=directory, store=store)
+    with connect() as client, temporary_store(client) as store, TemporaryDirectory() as logs:
+        api = create_app(directory=directory, store=store, log_dir=Path(logs))
         with TestClient(api) as session:
             session.get("/health").raise_for_status()
             # Verify every encoded input, even columns not used by a tree split.

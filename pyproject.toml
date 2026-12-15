@@ -29,6 +29,10 @@ build-backend = "uv_build"
 module-name = "fraud_detection"
 
 [dependency-groups]
+benchmark = [
+    "locust>=2.32,<3",
+    "psutil>=6,<8",
+]
 dev = [
     "httpx2",
     "pre-commit>=4,<5",
