@@ -21,5 +21,9 @@ jobs:
         run: |
           uv run --locked ruff check .
           uv run --locked ruff format --check .
+      - name: Start Redis for integration tests
+        run: docker compose up -d --wait redis
       - name: Run tests on synthetic data
+        env:
+          FRAUD_REDIS_REQUIRED: "1"
         run: uv run --locked pytest

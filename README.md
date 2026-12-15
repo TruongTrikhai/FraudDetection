@@ -44,6 +44,7 @@ Kaggle phiên 21 đã chấm một lần trên **118.108 giao dịch Test**, g�
 | Ngày 11 | [Ngưỡng động và chi phí M2, M3](reports/day-11/README.md) | M3 giảm 1.032,00 USD (0,86%) trên 35.433 giao dịch. Khoảng 95% chứa 0, chưa thể kết luận M3 tốt hơn trên dữ liệu mới |
 | Ngày 12 | [Ba hành động và độ nhạy](reports/day-12/README.md) | M4 xác thực 12,86% giao dịch ở kịch bản cơ sở. Chi phí mô phỏng thấp hơn M3 44.700,70 USD (37,39%) |
 | Ngày 13 | [Đánh giá cuối B0 đến M4](reports/day-13/README.md) | Chấm Test một lần. M3 giảm 4,75% so với B2. M4 giảm 37,15% theo giả định xác thực |
+| Ngày 14 | [Redis Feature Store](reports/day-14/README.md) | Cả 58 đặc trưng trực tuyến khớp Polars trên 4.096 giao dịch đầu Train. Sai số tuyệt đối lớn nhất bằng 0 |
 
 Mỗi ngày có một báo cáo tại `reports/day-XX/README.md`. Mỗi phần được cập nhật ngay khi hoàn thành, kèm tệp đã tạo, cách kiểm tra, kết quả và việc còn chờ.
 
@@ -100,6 +101,18 @@ Sau khi công bố kết quả, `uv run --locked make reproduce` dựng lại b�
 
 Nếu có Output gốc, chạy `uv run --locked python -X utf8 -m app.day13 --verify-only --report-dir artifacts/kaggle/output-v21` để kiểm tra mã băm mà không chấm lại Test. Để chạy riêng một ngày từ Ngày 2 đến Ngày 12, dùng đích Make tương ứng, ví dụ `make reproduce-day12`. Khi chạy lại Ngày 9, dùng `reproduce-day09 REPORT_DIR=artifacts/day-09-new` để bảo toàn bản gốc phiên 14.
 
+### Lịch sử giao dịch trên Redis
+
+Từ Ngày 14, các kiểm thử tích hợp cần Docker Compose. Nếu Redis chưa chạy, pytest mặc định bỏ qua các kiểm thử cần kết nối. Để yêu cầu chạy đầy đủ như GitHub Actions, dùng các lệnh sau trong PowerShell.
+
+```powershell
+docker compose up -d --wait redis
+$env:FRAUD_REDIS_REQUIRED = "1"
+uv run --locked pytest -q tests/test_feature_store.py
+```
+
+Nếu đã có `merged.parquet` và `split_index.parquet` của Ngày 2 trong `data/interim/`, chạy `uv run --locked make reproduce-day14` để đối chiếu với Polars trên phần đầu Train. Xem [cách lưu lịch sử và giới hạn của phép kiểm tra](reports/day-14/README.md). Dừng dịch vụ bằng `docker compose stop redis`.
+
 ## Cấu trúc dự án
 
 | Đường dẫn | Nội dung |
@@ -110,7 +123,7 @@ Nếu có Output gốc, chạy `uv run --locked python -X utf8 -m app.day13 --ve
 | [notebooks/](notebooks/) | Notebook điều phối và hướng dẫn Kaggle |
 | [reports/](reports/) | Báo cáo theo ngày và từng phần |
 | `data/`, `artifacts/` | Dữ liệu và tệp kết quả lưu riêng |
-| [app/](app/) | Bộ quyết định và chương trình đánh giá chính sách |
+| [app/](app/) | Bộ quyết định, chương trình đánh giá chính sách và kho đặc trưng Redis |
 
 ## Giới hạn của UID
 
