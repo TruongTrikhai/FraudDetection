@@ -2,7 +2,30 @@
 
 [![Python CI](https://github.com/TruongTrikhai/FraudDetection/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TruongTrikhai/FraudDetection/actions/workflows/ci.yml)
 
-Dự án phát hiện gian lận trên giao dịch IEEE-CIS. Mục tiêu là so sánh chi phí bỏ sót gian lận và chặn nhầm giao dịch hợp lệ. **Ngày 12** bổ sung lựa chọn xác thực (STEP_UP) và kiểm tra [27 kịch bản chi phí](reports/sensitivity.md) trên Calibration. Xác thực là mô phỏng. Test dành cho Ngày 13.
+Dự án phát hiện gian lận trên giao dịch IEEE-CIS. Mục tiêu là giảm tổng chi phí bỏ lọt gian lận, chặn nhầm và xác thực bổ sung. [Báo cáo Ngày 13](reports/day-13/README.md) chốt kết quả trên 20% giao dịch cuối theo thời gian.
+
+## Kết quả
+
+Kaggle phiên 21 đã chấm một lần trên **118.108 giao dịch Test**, gồm 4.064 ca gian lận (3,44%). Mọi chính sách dùng cùng giao dịch và cùng chi phí sai sót. B2 là mốc LightGBM dùng ngưỡng tối ưu trên Calibration. Số dương ở hai cột cuối nghĩa là chi phí thấp hơn B2.
+
+| Mã | Cấu hình | Chi phí (USD) | B2 trừ chi phí (USD) | Khoảng bootstrap 95% của chênh lệch (USD) |
+| --- | --- | ---: | ---: | ---: |
+| B0 | XGBoost, ngưỡng 0,5 | 465.255,10 | −27.498,08 | −59.123,05 đến 1.725,54 |
+| B1 | LightGBM, ngưỡng 0,5 | 475.688,57 | −37.931,55 | −72.270,65 đến −6.586,87 |
+| B2 | LightGBM, ngưỡng 0,12451 | 437.757,02 | 0,00 | Mốc |
+| M0 | LightGBM tinh chỉnh, ngưỡng 0,5 | 480.400,32 | −42.643,30 | −100.519,75 đến −12.576,48 |
+| M1 | M0, ngưỡng 0,09126 | 445.153,38 | −7.396,36 | −21.733,17 đến 8.399,44 |
+| M2 | Platt, ngưỡng 0,16270 | 417.674,28 | +20.082,74 | 5.302,60 đến 34.065,00 |
+| M3 | Platt, ngưỡng theo số tiền | 416.961,20 | +20.795,82 | 9.362,66 đến 32.105,32 |
+| M4 | Platt, thêm xác thực mô phỏng | **275.120,21** | **+162.636,81** | **142.526,60 đến 183.373,93** |
+
+**Nếu chỉ duyệt hoặc chặn**, M3 có chi phí thấp nhất, giảm 4,75% so với B2. M3 chặn nhầm ít hơn 1.114 giao dịch và bỏ lọt thêm 149 ca gian lận. So riêng M3 với M2, chi phí giảm 713,08 USD nhưng khoảng 95% từ −9.787,41 đến 13.029,69 USD chứa 0.
+
+**Nếu thêm xác thực**, M4 giảm 37,15% chi phí mô phỏng so với B2. Trong đó 141.840,99 USD đến từ bước M3 sang M4. M4 yêu cầu xác thực 17.629 giao dịch (14,93%). [Kịch bản cơ sở](config.yaml) giả định phí 1 USD mỗi lượt, ngăn 70% gian lận và khiến 5% khách hợp lệ trong nhóm xác thực bỏ giao dịch. IEEE-CIS không có kết quả xác thực để kiểm chứng khoản tiết kiệm này.
+
+Điểm LightGBM tinh chỉnh đạt PR-AUC 0,509266 và Recall 42,08% tại FPR ≤ 1%. Platt giữ nguyên thứ hạng nhưng Brier trên Test tăng từ 0,022758 lên 0,023089. Recall tại giới hạn FPR là chỉ số mô tả đường ROC. Các hành động trong bảng dùng ngưỡng đã chốt trước khi mở Test.
+
+[Bảng chỉ số đầy đủ](reports/day-13/results.md) · [Biểu đồ và khoảng bootstrap](reports/day-13/ablation.png) · [Số liệu tổng hợp](reports/day-13/metrics.json) · [Độ nhạy trên Calibration](reports/sensitivity.md)
 
 ## Tiến độ
 
@@ -20,6 +43,7 @@ Dự án phát hiện gian lận trên giao dịch IEEE-CIS. Mục tiêu là so 
 | Ngày 10 | [Hiệu chỉnh xác suất và biểu đồ độ tin cậy](reports/day-10/README.md) | Platt có Brier thấp nhất trên 35.433 dòng ngoài mẫu. Điểm thô có ECE thấp nhất với 10 khoảng |
 | Ngày 11 | [Ngưỡng động và chi phí M2, M3](reports/day-11/README.md) | M3 giảm 1.032,00 USD (0,86%) trên 35.433 giao dịch. Khoảng 95% chứa 0, chưa thể kết luận M3 tốt hơn trên dữ liệu mới |
 | Ngày 12 | [Ba hành động và độ nhạy](reports/day-12/README.md) | M4 xác thực 12,86% giao dịch ở kịch bản cơ sở. Chi phí mô phỏng thấp hơn M3 44.700,70 USD (37,39%) |
+| Ngày 13 | [Đánh giá cuối B0 đến M4](reports/day-13/README.md) | Chấm Test một lần. M3 giảm 4,75% so với B2. M4 giảm 37,15% theo giả định xác thực |
 
 Mỗi ngày có một báo cáo tại `reports/day-XX/README.md`. Mỗi phần được cập nhật ngay khi hoàn thành, kèm tệp đã tạo, cách kiểm tra, kết quả và việc còn chờ.
 
@@ -49,6 +73,8 @@ Mỗi ngày có một báo cáo tại `reports/day-XX/README.md`. Mỗi phần �
 
 [Notebook Ngày 12](notebooks/11_sensitivity.ipynb) so sánh M2, M3 và M4 trên cùng 35.433 giao dịch. M4 chọn duyệt, xác thực hoặc chặn. [Kịch bản cơ sở](config.yaml) giả định phí 1 USD mỗi lượt xác thực, ngăn 70% giao dịch gian lận trong nhóm này và khiến 5% khách hợp lệ bỏ giao dịch. IEEE-CIS không cung cấp kết quả xác thực. Xem [bảng độ nhạy và các điểm hòa vốn](reports/sensitivity.md).
 
+[Notebook Ngày 13](notebooks/12_final_evaluation.ipynb) huấn luyện B0 trên Tesla T4, dùng lại mô hình LightGBM phiên 14 và Platt phiên 16. Kiểm tra Calibration trước khi mở Test. Ghi hành động vào tệp riêng trước khi ghép nhãn và tính chi phí. Mỗi cặp dùng 5.000 lần lấy mẫu từ 42 khối thời gian 24 giờ.
+
 Xem [hướng dẫn chạy riêng trên Kaggle](notebooks/README.md) để thêm dữ liệu cuộc thi, chạy lại và lưu Output. GitHub chỉ nhận mã nguồn, cấu hình và tài liệu. Không đưa dữ liệu thi hoặc tệp Parquet lên repo.
 
 ## Chạy trên máy cá nhân
@@ -70,9 +96,9 @@ uv run --locked ruff format --check .
 uv run --locked pytest
 ```
 
-Huấn luyện bằng [GPU trên Kaggle](notebooks/README.md). Lệnh `uv run --locked make reproduce` dùng GPU OpenCL hỗ trợ FP64 và đầu ra phiên 14 ở `artifacts/day-09-gpu/` để ghi báo cáo vào `artifacts/day-12/README.md`. Trên Windows có MinGW, dùng `mingw32-make`. Máy chỉ kiểm thử hoặc kiểm tra lại kết quả không cần GPU.
+Sau khi công bố kết quả, `uv run --locked make reproduce` dựng lại báo cáo và biểu đồ từ [bảng tổng hợp](reports/day-13/metrics.json) vào `artifacts/day-13/`. Không cần dữ liệu cá nhân hay GPU cho bước này. Trên Windows có MinGW, dùng `mingw32-make`.
 
-Để kiểm tra xác suất, quyết định và chỉ số đã lưu, chạy `uv run --locked python -X utf8 -m app.day12 --verify-only`. Có thể thêm `--report-dir` trỏ tới thư mục Output đã tải về. Để chạy riêng một ngày từ Ngày 2 đến Ngày 11, dùng đích Make tương ứng, ví dụ `make reproduce-day11`. Khi chạy lại Ngày 9, dùng `reproduce-day09 REPORT_DIR=artifacts/day-09-new` để bảo toàn bản gốc phiên 14.
+Nếu có Output gốc, chạy `uv run --locked python -X utf8 -m app.day13 --verify-only --report-dir artifacts/kaggle/output-v21` để kiểm tra mã băm mà không chấm lại Test. Để chạy riêng một ngày từ Ngày 2 đến Ngày 12, dùng đích Make tương ứng, ví dụ `make reproduce-day12`. Khi chạy lại Ngày 9, dùng `reproduce-day09 REPORT_DIR=artifacts/day-09-new` để bảo toàn bản gốc phiên 14.
 
 ## Cấu trúc dự án
 
@@ -84,7 +110,7 @@ Huấn luyện bằng [GPU trên Kaggle](notebooks/README.md). Lệnh `uv run --
 | [notebooks/](notebooks/) | Notebook điều phối và hướng dẫn Kaggle |
 | [reports/](reports/) | Báo cáo theo ngày và từng phần |
 | `data/`, `artifacts/` | Dữ liệu và tệp kết quả lưu riêng |
-| `app/` | Dành cho giai đoạn triển khai dịch vụ |
+| [app/](app/) | Bộ quyết định và chương trình đánh giá chính sách |
 
 ## Giới hạn của UID
 

@@ -8,11 +8,19 @@ Các notebook lấy mã từ [TruongTrikhai/FraudDetection](https://github.com/T
 2. Mở notebook riêng tư của dự án. Nếu chạy lần đầu trên tài khoản khác, nhập tệp của ngày cần chạy. Bật Internet rồi thêm dữ liệu cuộc thi bằng **Add Data**.
 3. Kiểm tra biến `INPUT` ở ô mã đầu tiên. Thư mục này phải chứa trực tiếp `train_transaction.csv` và `train_identity.csv`. Nếu đường dẫn tự nhận khác với thư mục hiển thị trong Kaggle, sửa `INPUT` theo đường dẫn thật.
 
+## Ngày 13 · Đánh giá cuối và dựng lại báo cáo
+
+[12_final_evaluation.ipynb](12_final_evaluation.ipynb) kiểm tra GitHub trước khi làm việc với dữ liệu. Sau khi [bảng tổng hợp](../reports/day-13/metrics.json) được công bố, notebook chọn commit đầu tiên chứa bảng này và gọi `make reproduce` để dựng lại báo cáo và biểu đồ. Chế độ này không cần dữ liệu giao dịch, không huấn luyện và không mở Test.
+
+Lần chạy gốc dùng T4, hai CSV huấn luyện và nguồn riêng tư chứa hai mô hình LightGBM của phiên 14, Platt phiên 16 cùng bản thay đổi mã Ngày 13 đã khóa bằng SHA-256. Notebook áp dụng bản thay đổi vào commit Ngày 12 trước khi chạy kiểm thử bằng dữ liệu giả lập. Bản thay đổi chỉ chứa mã chạy và kiểm thử. Cách này giữ mã đánh giá cố định trước khi có kết quả và cho phép đưa mã cùng báo cáo vào một commit.
+
+Khi kiểm tra Output gốc, giữ nguyên cả thư mục đã tải về. Chạy `uv run --locked python -X utf8 -m app.day13 --verify-only --report-dir <thư_mục_kết_quả>` để đối chiếu mã băm với [báo cáo Ngày 13](../reports/day-13/README.md). Giữ riêng mô hình, bộ mã hóa và hai bảng `actions.parquet`, `decisions.parquet`.
+
 ## Ngày 12 · Xác thực bổ sung và độ nhạy
 
 Chọn [11_sensitivity.ipynb](11_sensitivity.ipynb), bật **GPU T4** và Internet. Giữ notebook riêng tư. Dùng nguồn của phiên 18 gồm dữ liệu cuộc thi và `lightgbm-v14.npy` từ nguồn điểm riêng tư. Cũng có thể dùng trực tiếp hai tệp Output phiên 14 theo hướng dẫn Ngày 10 nếu Kaggle hỗ trợ gắn đúng phiên bản.
 
-Chọn **Save Version → Save & Run All**. Lệnh `make reproduce` tái lập Platt bằng GPU, chạy cả 27 kịch bản trên Calibration và ghi [bảng độ nhạy](../reports/sensitivity.md). Kiểm tra [README Ngày 12](../reports/day-12/README.md). Tải và giữ riêng `decisions.parquet`, `metrics.json`, `sensitivity.csv`, báo cáo, biểu đồ và các tệp môi trường. Kiểm tra bằng `uv run --locked python -X utf8 -m app.day12 --verify-only --day09-dir <thư_mục_phiên_14> --report-dir <thư_mục_kết_quả>`.
+Chọn **Save Version → Save & Run All**. Lệnh `make reproduce` tại commit `1e55f4c` của phiên 19 tái lập Platt bằng GPU, chạy cả 27 kịch bản trên Calibration và ghi [bảng độ nhạy](../reports/sensitivity.md). Trên nhánh hiện tại dùng `make reproduce-day12`. Kiểm tra [README Ngày 12](../reports/day-12/README.md). Tải và giữ riêng `decisions.parquet`, `metrics.json`, `sensitivity.csv`, báo cáo, biểu đồ và các tệp môi trường. Kiểm tra bằng `uv run --locked python -X utf8 -m app.day12 --verify-only --day09-dir <thư_mục_phiên_14> --report-dir <thư_mục_kết_quả>`.
 
 ## Ngày 11 · Ngưỡng chặn theo số tiền
 

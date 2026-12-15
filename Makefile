@@ -3,15 +3,22 @@ DATA_DIR ?= data/interim
 INPUT_DIR ?= data/raw
 TRAIN_DEVICE ?= gpu
 export FRAUD_TRAIN_DEVICE = $(TRAIN_DEVICE)
-REPORT_DIR ?= artifacts/day-12
+REPORT_DIR ?= artifacts/day-13
+FROZEN_DIR ?= artifacts/day-13-input
 DAY09_DIR ?= artifacts/day-09-gpu
 BATCHES ?= 2
 BASELINE_DIR ?=
 
-.PHONY: reproduce reproduce-day11 reproduce-day10 reproduce-day09 reproduce-day08 reproduce-day07 reproduce-day06 reproduce-day05 reproduce-day04 reproduce-day03 reproduce-day02
-reproduce reproduce-day11 reproduce-day10: export PYOPENCL_NO_CACHE = 1
-reproduce reproduce-day11 reproduce-day10: export MPLBACKEND = Agg
+.PHONY: reproduce reproduce-day12 reproduce-day11 reproduce-day10 reproduce-day09 reproduce-day08 reproduce-day07 reproduce-day06 reproduce-day05 reproduce-day04 reproduce-day03 reproduce-day02
+reproduce-day12 reproduce-day11 reproduce-day10: export PYOPENCL_NO_CACHE = 1
+reproduce reproduce-day12 reproduce-day11 reproduce-day10: export MPLBACKEND = Agg
+# After publication the default is aggregate replay. The original Kaggle run
+# explicitly requested finalization and the runner rejects subsequent attempts.
 reproduce:
+	"$(PYTHON)" -X utf8 -u -m app.day13 --frozen-dir "$(FROZEN_DIR)" --data-dir "$(DATA_DIR)" --input-dir "$(INPUT_DIR)" --report-dir "$(REPORT_DIR)" $(if $(filter 1,$(FINALIZE)),--finalize)
+
+reproduce-day12: REPORT_DIR = artifacts/day-12
+reproduce-day12:
 	"$(PYTHON)" -X utf8 -u -m app.day12 --day09-dir "$(DAY09_DIR)" --data-dir "$(DATA_DIR)" --input-dir "$(INPUT_DIR)" --report-dir "$(REPORT_DIR)"
 
 reproduce-day11: REPORT_DIR = artifacts/day-11

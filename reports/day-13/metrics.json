@@ -1,0 +1,345 @@
+{
+  "rows": 118108,
+  "frauds": 4064,
+  "scores": {
+    "xgboost": {
+      "pr_auc": 0.46134169808258524,
+      "average_precision": 0.4614088433869539,
+      "brier": 0.024676198449876858,
+      "max_fpr": 0.01,
+      "recall_at_fpr": 0.38484251968503935,
+      "achieved_fpr": 0.009961067658096874
+    },
+    "default": {
+      "pr_auc": 0.49546781017452496,
+      "average_precision": 0.49551644454231286,
+      "brier": 0.023261564190923036,
+      "max_fpr": 0.01,
+      "recall_at_fpr": 0.4165846456692913,
+      "achieved_fpr": 0.009952299112623198
+    },
+    "tuned": {
+      "pr_auc": 0.509265878925679,
+      "average_precision": 0.5093079716483532,
+      "brier": 0.02275838766408705,
+      "max_fpr": 0.01,
+      "recall_at_fpr": 0.42076771653543305,
+      "achieved_fpr": 0.009996141839991582
+    },
+    "platt": {
+      "pr_auc": 0.509265878925679,
+      "average_precision": 0.5093079716483532,
+      "brier": 0.02308862105102052,
+      "max_fpr": 0.01,
+      "recall_at_fpr": 0.42076771653543305,
+      "achieved_fpr": 0.009996141839991582
+    }
+  },
+  "policies": {
+    "B0": {
+      "score": "xgboost",
+      "threshold": 0.5,
+      "approved": 116028,
+      "blocked": 2080,
+      "step_up": 0,
+      "tp": 1367,
+      "fp": 713,
+      "fn": 2697,
+      "tn": 113331,
+      "step_up_frauds": 0,
+      "step_up_legitimate": 0,
+      "cost": {
+        "missed_fraud": 445866.5386581421,
+        "false_blocks": 19388.56299764216,
+        "fees": 0.0,
+        "missed_after_step": 0.0,
+        "abandonment": 0.0
+      },
+      "total": 465255.1016557842,
+      "interval": {
+        "low": 414364.21225386165,
+        "high": 519333.4181569134
+      }
+    },
+    "B1": {
+      "score": "default",
+      "threshold": 0.5,
+      "approved": 116208,
+      "blocked": 1900,
+      "step_up": 0,
+      "tp": 1342,
+      "fp": 558,
+      "fn": 2722,
+      "tn": 113486,
+      "step_up_frauds": 0,
+      "step_up_legitimate": 0,
+      "cost": {
+        "missed_fraud": 458454.1966576576,
+        "false_blocks": 17234.370143651962,
+        "fees": 0.0,
+        "missed_after_step": 0.0,
+        "abandonment": 0.0
+      },
+      "total": 475688.5668013096,
+      "interval": {
+        "low": 422959.1315405691,
+        "high": 530741.1288287702
+      }
+    },
+    "B2": {
+      "score": "default",
+      "threshold": 0.12451023754480062,
+      "approved": 112030,
+      "blocked": 6078,
+      "step_up": 0,
+      "tp": 2220,
+      "fp": 3858,
+      "fn": 1844,
+      "tn": 110186,
+      "step_up_frauds": 0,
+      "step_up_legitimate": 0,
+      "cost": {
+        "missed_fraud": 299638.54061079025,
+        "false_blocks": 138118.47837028207,
+        "fees": 0.0,
+        "missed_after_step": 0.0,
+        "abandonment": 0.0
+      },
+      "total": 437757.01898107235,
+      "interval": {
+        "low": 403221.76455851516,
+        "high": 473182.65969750367
+      }
+    },
+    "M0": {
+      "score": "tuned",
+      "threshold": 0.5,
+      "approved": 116349,
+      "blocked": 1759,
+      "step_up": 0,
+      "tp": 1335,
+      "fp": 424,
+      "fn": 2729,
+      "tn": 113620,
+      "step_up_frauds": 0,
+      "step_up_legitimate": 0,
+      "cost": {
+        "missed_fraud": 470054.5346508026,
+        "false_blocks": 10345.78250156641,
+        "fees": 0.0,
+        "missed_after_step": 0.0,
+        "abandonment": 0.0
+      },
+      "total": 480400.31715236907,
+      "interval": {
+        "low": 430966.0073143977,
+        "high": 532276.4407493804
+      }
+    },
+    "M1": {
+      "score": "tuned",
+      "threshold": 0.09126031740736161,
+      "approved": 110242,
+      "blocked": 7866,
+      "step_up": 0,
+      "tp": 2500,
+      "fp": 5366,
+      "fn": 1564,
+      "tn": 108678,
+      "step_up_frauds": 0,
+      "step_up_legitimate": 0,
+      "cost": {
+        "missed_fraud": 247443.3936471939,
+        "false_blocks": 197709.98196556867,
+        "fees": 0.0,
+        "missed_after_step": 0.0,
+        "abandonment": 0.0
+      },
+      "total": 445153.3756127626,
+      "interval": {
+        "low": 412669.5498628562,
+        "high": 479500.88675191475
+      }
+    },
+    "M2": {
+      "score": "platt",
+      "threshold": 0.16270143124744296,
+      "approved": 112892,
+      "blocked": 5216,
+      "step_up": 0,
+      "tp": 2147,
+      "fp": 3069,
+      "fn": 1917,
+      "tn": 110975,
+      "step_up_frauds": 0,
+      "step_up_legitimate": 0,
+      "cost": {
+        "missed_fraud": 311337.4966700077,
+        "false_blocks": 106336.77914345563,
+        "fees": 0.0,
+        "missed_after_step": 0.0,
+        "abandonment": 0.0
+      },
+      "total": 417674.2758134633,
+      "interval": {
+        "low": 380951.047735856,
+        "high": 457087.44995793473
+      }
+    },
+    "M3": {
+      "score": "platt",
+      "threshold": null,
+      "approved": 113293,
+      "blocked": 4815,
+      "step_up": 0,
+      "tp": 2071,
+      "fp": 2744,
+      "fn": 1993,
+      "tn": 111300,
+      "step_up_frauds": 0,
+      "step_up_legitimate": 0,
+      "cost": {
+        "missed_fraud": 296021.2066755295,
+        "false_blocks": 120939.99278138875,
+        "fees": 0.0,
+        "missed_after_step": 0.0,
+        "abandonment": 0.0
+      },
+      "total": 416961.1994569182,
+      "interval": {
+        "low": 382972.86870324315,
+        "high": 452780.15798940056
+      }
+    },
+    "M4": {
+      "score": "platt",
+      "threshold": null,
+      "approved": 97913,
+      "blocked": 2566,
+      "step_up": 17629,
+      "tp": 1624,
+      "fp": 942,
+      "fn": 965,
+      "tn": 96948,
+      "step_up_frauds": 1475,
+      "step_up_legitimate": 16154,
+      "cost": {
+        "missed_fraud": 88116.60063886642,
+        "false_blocks": 38042.75295542479,
+        "fees": 17629.0,
+        "missed_after_step": 92587.07700862885,
+        "abandonment": 38744.779496406314
+      },
+      "total": 275120.2100993264,
+      "interval": {
+        "low": 254949.9584952677,
+        "high": 296114.2831138983
+      }
+    }
+  },
+  "comparisons": {
+    "B2-B0": {
+      "savings": -27498.082674711946,
+      "low": -59123.053195877284,
+      "high": 1725.5368051980802
+    },
+    "B2-B1": {
+      "savings": -37931.54782023728,
+      "low": -72270.6461124088,
+      "high": -6586.868435438502
+    },
+    "B2-M0": {
+      "savings": -42643.298171296716,
+      "low": -73795.10806590738,
+      "high": -12576.480415078766
+    },
+    "B2-M1": {
+      "savings": -7396.356631690264,
+      "low": -21733.171112243337,
+      "high": 8399.442934224198
+    },
+    "B2-M2": {
+      "savings": 20082.743167608976,
+      "low": 5302.601639323467,
+      "high": 34065.00410554704
+    },
+    "B2-M3": {
+      "savings": 20795.819524154067,
+      "low": 9362.66344737677,
+      "high": 32105.319673784048
+    },
+    "B2-M4": {
+      "savings": 162636.8088817459,
+      "low": 142526.60264418228,
+      "high": 183373.92854236244
+    },
+    "B1-B2": {
+      "savings": 37931.54782023728,
+      "low": 6586.868435438498,
+      "high": 72270.6461124088
+    },
+    "B1-M0": {
+      "savings": -4711.750351059438,
+      "low": -21435.23964995979,
+      "high": 12053.020948711559
+    },
+    "M0-M1": {
+      "savings": 35246.94153960646,
+      "low": 1601.3817167804418,
+      "high": 71540.63423590883
+    },
+    "M1-M2": {
+      "savings": 27479.09979929924,
+      "low": 7161.733380299532,
+      "high": 44176.966694312374
+    },
+    "M2-M3": {
+      "savings": 713.0763565450909,
+      "low": -9787.406526589622,
+      "high": 13029.690254226685
+    },
+    "M3-M4": {
+      "savings": 141840.98935759184,
+      "low": 120720.12783887319,
+      "high": 163589.10456136844
+    }
+  },
+  "bootstrap": {
+    "seed": 42,
+    "block_seconds": 86400,
+    "resamples": 5000,
+    "confidence": 0.95,
+    "blocks": 42,
+    "last_block_rows": 2362
+  },
+  "evaluation_split": "test",
+  "train_rows": 413378,
+  "calibration_rows": 59054,
+  "fit_device_b0": "cuda:0",
+  "step_up_simulated": true,
+  "step_up": {
+    "c_su": 1.0,
+    "r": 0.7,
+    "a": 0.05
+  },
+  "cost_matrix": {
+    "true_positive": 0.0,
+    "true_negative": 0.0,
+    "false_negative_amount_rate": 1.0,
+    "false_positive_base": 5.0,
+    "false_positive_amount_rate": 0.15
+  },
+  "config_sha256": "d31995b17148db55efe708b94320f0750bd198bd4596e6fe7632ef3f6b6b63f5",
+  "seed": 42,
+  "sha256": {
+    "B2.txt": "2267236c1b4fe58e6b899ec2eb23559ca6839ac47c273f630e9d9413defacc37",
+    "lightgbm.txt": "95102aca9656f78d8f9f4aa213ba6345ee796e128f9c30208a968ac7f8727297",
+    "calibrator.json": "e563ca411c2e8e63b75358f7baf9cd3e0d83cb9d4cd1635a1df34aba76c78fba",
+    "B0.ubj": "1d08f67a5c642b0331faf47d5a96959c028a9afef4aff164921927c0eed1633f",
+    "encoder.json": "035e63c31773ac2c5afe5d3cc67f8aafd6eaefbadfb2b1451bb154dbe79ad4fd",
+    "actions.parquet": "cd1194f59c977f6833c168f45bdea25a59a6f3305980e9c5cc1299dffc7e844a",
+    "decisions.parquet": "f252f53696ad44a75ced8d201e01ae658ecd2a03bebf29301ae53b16318a6a62",
+    "test.started": "d7d27bd60d1cdedb88c318a6b284ec0fc1d3dbe495fbedfb848f5df1563c51b7",
+    "protocol.json": "8b5cc5f2196d6bbfab8f55c3354ca5c9649a56c69e9d8f423b52db4b6b02ddb4"
+  }
+}

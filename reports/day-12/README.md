@@ -52,7 +52,7 @@ Chạy [notebook Ngày 12](../../notebooks/11_sensitivity.ipynb) theo [hướng 
 
 ```powershell
 uv sync --locked
-uv run --locked make reproduce
+uv run --locked make reproduce-day12
 uv run --locked python -X utf8 -m app.day12 --verify-only
 uv run --locked pytest -q tests/test_step_up.py tests/test_day12.py
 ```

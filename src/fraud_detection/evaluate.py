@@ -75,20 +75,11 @@ def recall_at_fpr(y_true, y_score, max_fpr: float) -> tuple[float, float]:
     return float(tpr[i]), float(fpr[i])
 
 
-def evaluate(
-    y_true, y_score, amounts, cost_matrix: dict, *, threshold: float, max_fpr: float
-) -> dict:
-    """Keep the fixed decision threshold separate from the diagnostic ROC operating point."""
-    if not 0 <= threshold <= 1:
-        raise ValueError("threshold must be in [0, 1]")
+def ranking_metrics(y_true, y_score, *, max_fpr: float) -> dict:
+    """Score diagnostics only. The ROC operating point never controls an action."""
     y, score = _scores(y_true, y_score)
     precision, recall, _ = precision_recall_curve(y, score)
     capped_recall, achieved_fpr = recall_at_fpr(y, score, max_fpr)
-    block = score >= threshold
-    tp = int(np.count_nonzero(y & block))
-    fp = int(np.count_nonzero(~y & block))
-    fn = int(y.sum()) - tp
-    tn = len(y) - tp - fp - fn
     return {
         "pr_auc": float(auc(recall, precision)),
         "average_precision": float(average_precision_score(y, score)),
@@ -96,6 +87,23 @@ def evaluate(
         "max_fpr": max_fpr,
         "recall_at_fpr": capped_recall,
         "achieved_fpr": achieved_fpr,
+    }
+
+
+def evaluate(
+    y_true, y_score, amounts, cost_matrix: dict, *, threshold: float, max_fpr: float
+) -> dict:
+    """Keep the fixed decision threshold separate from the diagnostic ROC operating point."""
+    if not 0 <= threshold <= 1:
+        raise ValueError("threshold must be in [0, 1]")
+    y, score = _scores(y_true, y_score)
+    block = score >= threshold
+    tp = int(np.count_nonzero(y & block))
+    fp = int(np.count_nonzero(~y & block))
+    fn = int(y.sum()) - tp
+    tn = len(y) - tp - fp - fn
+    return {
+        **ranking_metrics(y, score, max_fpr=max_fpr),
         "threshold": threshold,
         "tp": tp,
         "fp": fp,
