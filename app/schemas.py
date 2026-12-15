@@ -102,6 +102,26 @@ class Costs(BaseModel):
     BLOCK: float
 
 
+class Reason(BaseModel):
+    feature: str
+    code: str
+    label: str
+    contribution: float = Field(gt=0, allow_inf_nan=False)
+
+
+class Explanation(BaseModel):
+    """Đóng góp trên thang log-odds của LightGBM trước hiệu chỉnh Platt."""
+
+    raw_score: float = Field(allow_inf_nan=False)
+    base_value: float = Field(allow_inf_nan=False)
+    other_contribution: float = Field(
+        allow_inf_nan=False, description="Tổng có dấu của các cột ngoài danh sách lý do."
+    )
+    reasons: list[Reason] = Field(
+        max_length=3, description="Tối đa ba cột làm tăng điểm thô, theo thứ tự đóng góp giảm dần."
+    )
+
+
 class Decision(BaseModel):
     TransactionID: int
     policy: Literal["M4"] = "M4"
@@ -110,3 +130,4 @@ class Decision(BaseModel):
     action: Literal["APPROVE", "STEP_UP", "BLOCK"]
     expected_costs_usd: Costs
     history: History
+    explanation: Explanation

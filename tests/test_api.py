@@ -32,6 +32,19 @@ def scorer():
     model = Mock()
     model.num_feature.return_value = 432
     model.predict.return_value = np.array([0.25])
+
+    def predict(matrix, *, num_threads, raw_score=False, pred_contrib=False):
+        p = model.predict.return_value
+        if raw_score:
+            return np.log(p / (1 - p))
+        if pred_contrib:
+            contributions = np.zeros((1, matrix.shape[1] + 1))
+            contributions[0, MODEL_FIELDS.index("TransactionAmt")] = 0.5
+            contributions[0, -1] = np.log(p[0] / (1 - p[0])) - 0.5
+            return contributions
+        return p
+
+    model.predict.side_effect = predict
     encoder = {
         "columns": list(MODEL_FIELDS),
         "categories": {name: ["W", "Z"] for name in TEXT_FIELDS},
@@ -103,12 +116,24 @@ def test_calibrate_and_decide_m4(api, scorer, probability, action):
     scorer.model.predict.return_value = np.array([probability])
     response = api.post("/score", json=RAW | {"V339": -7.5, "id_38": "Z"})
     assert response.status_code == 200
+    assert response.headers["content-type"] == "application/json; charset=utf-8"
     result = response.json()
     assert result["TransactionID"] == 1 and result["policy"] == "M4"
     assert result["raw_probability"] == probability
     calibrated = probability**2 / (probability**2 + (1 - probability) ** 2)
     assert result["fraud_probability"] == pytest.approx(calibrated)
     assert result["action"] == action
+    explanation = result["explanation"]
+    assert explanation["raw_score"] == pytest.approx(np.log(probability / (1 - probability)))
+    assert explanation["base_value"] + 0.5 == pytest.approx(explanation["raw_score"])
+    assert explanation["reasons"] == [
+        {
+            "code": "TransactionAmt",
+            "feature": "TransactionAmt",
+            "label": "Số tiền giao dịch",
+            "contribution": 0.5,
+        }
+    ]
     costs = result["expected_costs_usd"]
     assert costs[action] == min(costs.values())
     assert costs["APPROVE"] == pytest.approx(calibrated * 100)
@@ -148,7 +173,7 @@ def test_redis_guards_history_before_scoring(api, scorer):
     next_row = api.post("/score", json=RAW | {"TransactionID": 3, "TransactionDT": 86401}).json()
     assert next_row["history"]["uid_txn_count_1h"] == 2
     assert next_row["history"]["is_new_uid"] is False
-    assert scorer.model.predict.call_count == 3
+    assert scorer.model.predict.call_count == 9  # Probability, margin and SHAP per accepted row.
 
 
 def test_redis_outage_does_not_issue_a_decision(api, store, scorer, monkeypatch):
@@ -171,6 +196,14 @@ def test_failed_inference_cannot_replay_or_approve(api, scorer):
     assert response.json() == {"detail": "SCORING_FAILED_AFTER_RECORDING"}
     assert api.post("/score", json=RAW).status_code == 409
     scorer.model.predict.assert_called_once()
+
+
+def test_invalid_explanation_cannot_issue_a_decision(api, scorer):
+    scorer.model.predict.side_effect = [np.array([0.5]), np.array([0.0]), np.ones((1, 433))]
+    response = api.post("/score", json=RAW)
+    assert response.status_code == 503
+    assert response.json() == {"detail": "SCORING_FAILED_AFTER_RECORDING"}
+    assert api.post("/score", json=RAW).status_code == 409
 
 
 def test_missing_or_modified_artifacts_fail_before_serving(tmp_path):

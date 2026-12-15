@@ -47,6 +47,7 @@ Kaggle phiên 21 đã chấm một lần trên **118.108 giao dịch Test**, g�
 | Ngày 14 | [Redis Feature Store](reports/day-14/README.md) | Cả 58 đặc trưng trực tuyến khớp Polars trên 4.096 giao dịch đầu Train. Sai số tuyệt đối lớn nhất bằng 0 |
 | Ngày 15 | [Đối chiếu Redis với Polars](reports/day-15/README.md) | Khớp 58 đặc trưng trên 1.000 giao dịch ngẫu nhiên và toàn bộ 413.378 giao dịch Train. Sai số tuyệt đối lớn nhất bằng 0 |
 | Ngày 16 | [FastAPI và chính sách M4](reports/day-16/README.md) | API khớp 256/256 quyết định đầu Calibration trên Kaggle, gồm 211 duyệt, 40 xác thực và 5 chặn |
+| Ngày 17 | [Giải thích điểm rủi ro](reports/day-17/README.md) | Đối chiếu tổng đóng góp trên 59.054 giao dịch Calibration. Cả 768 lý do trong 256 phản hồi API khớp thứ tự và giá trị |
 
 Mỗi ngày có một báo cáo tại `reports/day-XX/README.md`. Mỗi phần được cập nhật ngay khi hoàn thành, kèm tệp đã tạo, cách kiểm tra, kết quả và việc còn chờ.
 
@@ -130,6 +131,8 @@ uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Mở [Swagger](http://127.0.0.1:8000/docs) hoặc [kiểm tra dịch vụ](http://127.0.0.1:8000/health). `POST /score` nhận dữ liệu thô và trả xác suất trước và sau Platt, quyết định M4, chi phí kỳ vọng và thông tin lịch sử UID. Xem [giao dịch mẫu, cách xử lý lỗi và cách tái lập Ngày 16](reports/day-16/README.md).
+
+Từ Ngày 17, `explanation.reasons` liệt kê tối đa ba cột làm tăng điểm thô của LightGBM nhiều nhất. Mỗi lý do có nhãn tiếng Việt và mức đóng góp trên thang log-odds. Các cột ẩn danh dùng chung mã `ANONYMOUS`. Xem [cách đọc lời giải thích và kiểm tra tổng](reports/day-17/README.md).
 
 ## Cấu trúc dự án
 

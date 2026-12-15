@@ -14,6 +14,14 @@ from app.schemas import Decision, Transaction
 from app.scoring import artifact_dir, load_scorer
 
 
+class ScoreResponse(JSONResponse):
+    """Windows PowerShell 5.1 needs an explicit charset for Vietnamese reason labels."""
+
+    def __init__(self, content, status_code: int = 200, **kwargs):
+        super().__init__(content, status_code=status_code, **kwargs)
+        self.headers["content-type"] = "application/json; charset=utf-8"
+
+
 def create_app(*, directory: Path | None = None, store: FeatureStore | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(api: FastAPI):
@@ -27,7 +35,7 @@ def create_app(*, directory: Path | None = None, store: FeatureStore | None = No
             if store is None:
                 history.client.close()
 
-    api = FastAPI(title="Fraud Detection · M4", version="1.0", lifespan=lifespan)
+    api = FastAPI(title="Fraud Detection · M4", version="1.1", lifespan=lifespan)
 
     @api.exception_handler(RequestValidationError)
     async def invalid_input(request: Request, exc: RequestValidationError):
@@ -47,9 +55,9 @@ def create_app(*, directory: Path | None = None, store: FeatureStore | None = No
             raise HTTPException(503, "REDIS_UNAVAILABLE") from exc
         return {"status": "ok", "policy": "M4", "redis": "ok"}
 
-    @api.post("/score", response_model=Decision)
+    @api.post("/score", response_model=Decision, response_class=ScoreResponse)
     def score(transaction: Transaction, request: Request) -> Decision:
-        """Validate a raw transaction, record it once and return a simulated M4 decision."""
+        """Score one transaction and explain the largest positive contributions before Platt."""
         # Pydantic enforces hard input rules before any Redis operation.
         raw = transaction.model_dump(exclude_none=True)
         state = request.app.state

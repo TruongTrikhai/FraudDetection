@@ -9,6 +9,7 @@ import lightgbm as lgb
 import numpy as np
 
 from app.decision_engine import decide_three, expected_costs
+from app.explainer import explain
 from app.schemas import MODEL_FIELDS, Decision, History
 from fraud_detection.calibration import apply_calibrator
 from fraud_detection.config import load_config
@@ -55,6 +56,7 @@ class Scorer:
         matrix = self.encode(raw)
         with self._lock:
             probability = float(self.model.predict(matrix, num_threads=1)[0])
+            explanation = explain(self.model, matrix, probability)
         calibrated = float(apply_calibrator(self.calibrator, probability))
         inputs = calibrated, raw["TransactionAmt"], self.cost_matrix, self.step_up
         return Decision(
@@ -64,6 +66,7 @@ class Scorer:
             action=decide_three(*inputs),
             expected_costs_usd=expected_costs(*inputs),
             history=History(**{key: history[key] for key in History.model_fields}),
+            explanation=explanation,
         )
 
 

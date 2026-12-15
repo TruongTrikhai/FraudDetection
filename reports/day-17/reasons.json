@@ -1,0 +1,17 @@
+{
+  "split": "calibration",
+  "calibration_rows": 59054,
+  "model_inputs": 432,
+  "margin_tolerance_exclusive": 1e-09,
+  "max_margin_error": 1.2851941733060812e-12,
+  "max_raw_probability_error_vs_kaggle": 1.1102230246251565e-16,
+  "api_rows": 256,
+  "max_api_breakdown_error": 1.2256862191861728e-13,
+  "matched_actions": {
+    "APPROVE": 211,
+    "BLOCK": 5,
+    "STEP_UP": 40
+  },
+  "verified_positive_reasons": 768,
+  "anonymous_reasons": 479
+}

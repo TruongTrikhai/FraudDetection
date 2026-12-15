@@ -25,19 +25,26 @@ ROWS = 256
 TOLERANCE = 1e-12
 
 
-def calibration_prefix(data_dir: Path, directory: Path) -> tuple[pl.DataFrame, pl.DataFrame]:
+def calibration_prefix(
+    data_dir: Path, directory: Path, *, rows: int | None = ROWS
+) -> tuple[pl.DataFrame, pl.DataFrame]:
     config = load_config()
     merged = data_dir / "merged.parquet"
     if sha256(merged) != config["merged_sha256"]:
         raise ValueError("Unexpected merged.parquet SHA-256")
     index = ensure_split(config, pl.read_parquet(merged, columns=KEYS), data_dir)
-    keys = index.filter(pl.col("split") == "calibration").head(ROWS).select(KEYS)
+    keys = index.filter(pl.col("split") == "calibration").select(KEYS)
+    if rows is None:
+        rows = keys.height
+    if not 0 < rows <= keys.height:
+        raise ValueError("Invalid Calibration prefix length")
+    keys = keys.head(rows)
     expected = pl.read_parquet(
         directory / "calibration/decisions.parquet",
         columns=[*KEYS, "tuned", "platt", "M4"],
-        n_rows=ROWS,
+        n_rows=rows,
     )
-    if keys.height != ROWS or not expected.select(KEYS).equals(keys):
+    if not expected.select(KEYS).equals(keys):
         raise ValueError("Expected the frozen Calibration prefix")
     events = (
         pl.scan_parquet(merged)
@@ -46,7 +53,7 @@ def calibration_prefix(data_dir: Path, directory: Path) -> tuple[pl.DataFrame, p
         )
         .select("TransactionID", *MODEL_FIELDS)
         .sort(KEYS)
-        .head(ROWS)
+        .head(rows)
         .collect()
     )
     if not events.select(KEYS).equals(keys):
@@ -54,7 +61,9 @@ def calibration_prefix(data_dir: Path, directory: Path) -> tuple[pl.DataFrame, p
     return events, expected
 
 
-def verify(directory: Path, events: pl.DataFrame, expected: pl.DataFrame) -> dict:
+def verify_api(
+    directory: Path, events: pl.DataFrame, expected: pl.DataFrame
+) -> tuple[dict, list[dict]]:
     history = behavior_features(with_uid(events)).select(*History.model_fields)
     responses = []
     with connect() as client, temporary_store(client) as store:
@@ -91,7 +100,7 @@ def verify(directory: Path, events: pl.DataFrame, expected: pl.DataFrame) -> dic
         raise ValueError("M4 decision mismatch")
     if [r["history"] for r in responses] != history.to_dicts():
         raise ValueError("Redis history mismatch")
-    return {
+    summary = {
         "split": "calibration",
         "rows": len(responses),
         "model_inputs_per_row": len(MODEL_FIELDS),
@@ -100,6 +109,12 @@ def verify(directory: Path, events: pl.DataFrame, expected: pl.DataFrame) -> dic
         "matched_actions": dict(Counter(actions)),
         "history_rows_matched": len(responses),
     }
+    return summary, responses
+
+
+def verify(directory: Path, events: pl.DataFrame, expected: pl.DataFrame) -> dict:
+    summary, _ = verify_api(directory, events, expected)
+    return summary
 
 
 def reproduce(data_dir: Path, report_dir: Path) -> None:
