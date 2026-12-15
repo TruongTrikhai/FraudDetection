@@ -6,10 +6,12 @@ requires-python = ">=3.11"
 dependencies = [
     "catboost>=1.2.8,<2",
     "lightgbm>=4.6,<5",
+    "matplotlib>=3.9,<4",
     "mlflow-skinny>=3.5,<3.6",
     "numpy>=1.26,<3",
     "optuna>=4.4,<5",
     "polars>=1.35,<2",
+    "pyopencl>=2025.2,<2027",
     "pyyaml>=6.0.2,<7",
     "scikit-learn>=1.7,<1.8",
     "xgboost>=3.1,<4",

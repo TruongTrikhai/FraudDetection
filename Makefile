@@ -3,12 +3,18 @@ DATA_DIR ?= data/interim
 INPUT_DIR ?= data/raw
 TRAIN_DEVICE ?= gpu
 export FRAUD_TRAIN_DEVICE = $(TRAIN_DEVICE)
-REPORT_DIR ?= artifacts/day-09$(if $(filter gpu,$(TRAIN_DEVICE)),-gpu)
+REPORT_DIR ?= artifacts/day-10
+DAY09_DIR ?= artifacts/day-09-gpu
 BATCHES ?= 2
 BASELINE_DIR ?=
 
-.PHONY: reproduce reproduce-day08 reproduce-day07 reproduce-day06 reproduce-day05 reproduce-day04 reproduce-day03 reproduce-day02
+.PHONY: reproduce reproduce-day09 reproduce-day08 reproduce-day07 reproduce-day06 reproduce-day05 reproduce-day04 reproduce-day03 reproduce-day02
+reproduce: export PYOPENCL_NO_CACHE = 1
 reproduce:
+	"$(PYTHON)" -I -X utf8 -u -m fraud_detection.day10 --day09-dir "$(DAY09_DIR)" --data-dir "$(DATA_DIR)" --input-dir "$(INPUT_DIR)" --report-dir "$(REPORT_DIR)"
+
+reproduce-day09: REPORT_DIR = artifacts/day-09$(if $(filter gpu,$(TRAIN_DEVICE)),-gpu)
+reproduce-day09:
 	"$(PYTHON)" -I -X utf8 -u -m fraud_detection.day09 --data-dir "$(DATA_DIR)" --input-dir "$(INPUT_DIR)" --report-dir "$(REPORT_DIR)" --batches "$(BATCHES)"
 
 reproduce-day08: REPORT_DIR = artifacts/day-08

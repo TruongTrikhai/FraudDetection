@@ -1,6 +1,6 @@
 # Chạy riêng trên Kaggle
 
-Các notebook lấy mã từ [TruongTrikhai/FraudDetection](https://github.com/TruongTrikhai/FraudDetection) và tạo môi trường riêng theo `uv.lock`. Mỗi notebook có thể chạy trong phiên mới với hai CSV huấn luyện.
+Các notebook lấy mã từ [TruongTrikhai/FraudDetection](https://github.com/TruongTrikhai/FraudDetection) và tạo môi trường riêng theo `uv.lock`. Các ngày 1–9 có thể chạy với hai CSV huấn luyện. Ngày 10 cần điểm của mô hình đã khóa từ phiên 14.
 
 ## Chuẩn bị
 
@@ -8,9 +8,15 @@ Các notebook lấy mã từ [TruongTrikhai/FraudDetection](https://github.com/T
 2. Mở notebook riêng tư của dự án. Nếu chạy lần đầu trên tài khoản khác, nhập tệp của ngày cần chạy. Bật Internet rồi thêm dữ liệu cuộc thi bằng **Add Data**.
 3. Kiểm tra biến `INPUT` ở ô mã đầu tiên. Thư mục này phải chứa trực tiếp `train_transaction.csv` và `train_identity.csv`. Nếu đường dẫn tự nhận khác với thư mục hiển thị trong Kaggle, sửa `INPUT` theo đường dẫn thật.
 
+## Ngày 10 · Hiệu chỉnh xác suất theo thời gian
+
+Chọn [09_calibration.ipynb](09_calibration.ipynb), bật **GPU T4** và Internet. Thêm Output phiên 14 của notebook riêng tư gồm `locked_params.json` và `calibration_predictions.parquet`. Nếu không thể gắn phiên trước của cùng notebook, dùng một nguồn riêng tư chứa `lightgbm-v14.npy` cùng dữ liệu cuộc thi. Tệp này chỉ gồm mảng float64 một chiều của cột `lightgbm` theo đúng thứ tự gốc. Chương trình kiểm tra mã băm của điểm và các dòng Calibration trong cả hai cách.
+
+Chạy **Save Version → Save & Run All**. Notebook gọi `make reproduce` rồi nạp lại từng bộ tham số để kiểm tra. Xem [báo cáo Ngày 10](../reports/day-10/README.md). Tải và giữ riêng `calibrator.json`, `calibration_oof.parquet`, `metrics.json`, `reliability.png`, `README.md` và thông tin môi trường.
+
 ## Ngày 9 · Optuna và chọn mô hình
 
-Chọn [08_tuning.ipynb](08_tuning.ipynb), bật **Accelerator → GPU T4** và **Save Version → Save & Run All**. Bản mẫu dùng `main`. Để chạy đúng một phiên bản cũ, đặt `REVISION` bằng mã trong `commit.txt` của phiên bản đó. Giữ riêng study GPU và CPU. Xem `gpu.txt` và `training_gpu.csv` để kiểm tra thiết bị và mức sử dụng GPU.
+Chọn [08_tuning.ipynb](08_tuning.ipynb), bật **Accelerator → GPU T4** và **Save Version → Save & Run All**. Bản mẫu đã cố định theo commit của phiên GPU 14. Trên nhánh hiện tại dùng `make reproduce-day09 REPORT_DIR=artifacts/day-09-new`. Giữ riêng study GPU và CPU. Xem `gpu.txt` và `training_gpu.csv` để kiểm tra thiết bị và mức sử dụng GPU.
 
 Notebook gọi `make reproduce` cho hai đợt Optuna, mỗi đợt 30 lần thử. Mốc B2 chạy riêng. Đợt hai mở lại `study.sqlite3` của đợt một. Nếu chạy tiếp trong phiên khác, chép tệp SQLite đã lưu từ cùng cấu hình vào thư mục `WORK` trước ô huấn luyện. Lệnh `python -m fraud_detection.day09 --verify-only` kiểm tra mô hình, bảng xếp hạng và các quyết định trên Calibration.
 
@@ -91,4 +97,4 @@ Biến `REVISION` đã được đặt theo [commit xử lý dữ liệu Ngày 1
 
 Giữ Output ở chế độ riêng tư. Nếu tải về máy, đặt Parquet cùng tệp mã băm vào `data/interim/`, các tệp còn lại vào `artifacts/`. Tránh ghi đè cấu hình gốc của dự án.
 
-[Báo cáo Ngày 1](../reports/day-01/README.md) · [Báo cáo Ngày 2](../reports/day-02/README.md) · [Báo cáo Ngày 3](../reports/day-03/README.md) · [Báo cáo Ngày 4](../reports/day-04/README.md) · [Báo cáo Ngày 5](../reports/day-05/README.md) · [Báo cáo Ngày 6](../reports/day-06/README.md) · [Báo cáo Ngày 7](../reports/day-07/README.md) · [Báo cáo Ngày 8](../reports/day-08/README.md) · [Báo cáo Ngày 9](../reports/day-09/README.md) · [Trang dự án](../README.md)
+[Báo cáo Ngày 1](../reports/day-01/README.md) · [Báo cáo Ngày 2](../reports/day-02/README.md) · [Báo cáo Ngày 3](../reports/day-03/README.md) · [Báo cáo Ngày 4](../reports/day-04/README.md) · [Báo cáo Ngày 5](../reports/day-05/README.md) · [Báo cáo Ngày 6](../reports/day-06/README.md) · [Báo cáo Ngày 7](../reports/day-07/README.md) · [Báo cáo Ngày 8](../reports/day-08/README.md) · [Báo cáo Ngày 9](../reports/day-09/README.md) · [Báo cáo Ngày 10](../reports/day-10/README.md) · [Trang dự án](../README.md)

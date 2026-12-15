@@ -114,9 +114,9 @@ Dùng [notebook Ngày 9](../../notebooks/08_tuning.ipynb) theo [hướng dẫn K
 
 | Mục đích | Lệnh |
 | --- | --- |
-| Chạy cả hai đợt | `uv run --locked make reproduce` |
-| Chạy đợt đầu ở thư mục mới | `uv run --locked make reproduce BATCHES=1 REPORT_DIR=artifacts/day-09-resume` |
-| Tiếp tục đến hết đợt hai | `uv run --locked make reproduce BATCHES=2 REPORT_DIR=artifacts/day-09-resume` |
+| Chạy cả hai đợt ở thư mục mới | `uv run --locked make reproduce-day09 REPORT_DIR=artifacts/day-09-new` |
+| Chạy đợt đầu ở thư mục mới | `uv run --locked make reproduce-day09 BATCHES=1 REPORT_DIR=artifacts/day-09-resume` |
+| Tiếp tục đến hết đợt hai | `uv run --locked make reproduce-day09 BATCHES=2 REPORT_DIR=artifacts/day-09-resume` |
 | Kiểm tra đầu ra mặc định | `uv run --locked python -X utf8 -m fraud_detection.day09 --verify-only --report-dir artifacts/day-09-gpu` |
 | Chạy kiểm thử riêng | `uv run --locked pytest -q tests/test_tuning.py` |
 

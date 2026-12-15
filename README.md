@@ -2,7 +2,7 @@
 
 [![Python CI](https://github.com/TruongTrikhai/FraudDetection/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TruongTrikhai/FraudDetection/actions/workflows/ci.yml)
 
-Dự án phát hiện gian lận trên giao dịch IEEE-CIS. Mục tiêu là so sánh chi phí bỏ sót gian lận và chặn nhầm giao dịch hợp lệ. **Ngày 9** dùng Optuna để so sánh các cấu hình LightGBM và CatBoost với mốc B2. Mô hình chính được chọn theo chi phí trên các khối thời gian trong Train. Test dành cho Ngày 13.
+Dự án phát hiện gian lận trên giao dịch IEEE-CIS. Mục tiêu là so sánh chi phí bỏ sót gian lận và chặn nhầm giao dịch hợp lệ. **Ngày 10** so sánh xác suất thô của LightGBM với Platt và Isotonic trên các khối thời gian trong Calibration. Test dành cho Ngày 13.
 
 ## Tiến độ
 
@@ -17,6 +17,7 @@ Dự án phát hiện gian lận trên giao dịch IEEE-CIS. Mục tiêu là so 
 | Ngày 7 | [Mức chênh lệch số tiền và bối cảnh giao dịch](reports/day-07/README.md) | 40 cột mới, 58 đặc trưng tổng cộng. Đã phân biệt UID mới, UID thiếu và UID quay lại |
 | Ngày 8 | [Kiểm tra rò rỉ và so sánh từng nhóm](reports/day-08/README.md) | Lịch sử Train giữ nguyên khi thay đổi tương lai. B2 có chi phí thấp nhất trên Calibration |
 | Ngày 9 | [Optuna, kiểm định theo thời gian và chọn mô hình](reports/day-09/README.md) | 60 lần thử trên GPU T4. LightGBM giảm 3,80% chi phí kiểm định trong Train. B2 rẻ hơn 795,68 USD trên Calibration |
+| Ngày 10 | [Hiệu chỉnh xác suất và biểu đồ độ tin cậy](reports/day-10/README.md) | Platt có Brier thấp nhất trên 35.433 dòng ngoài mẫu. Điểm thô có ECE thấp nhất với 10 khoảng |
 
 Mỗi ngày có một báo cáo tại `reports/day-XX/README.md`. Mỗi phần được cập nhật ngay khi hoàn thành, kèm tệp đã tạo, cách kiểm tra, kết quả và việc còn chờ.
 
@@ -40,6 +41,8 @@ Mỗi ngày có một báo cáo tại `reports/day-XX/README.md`. Mỗi phần �
 
 [Notebook Ngày 9](notebooks/08_tuning.ipynb) thử LightGBM, LightGBM có trọng số bằng số tiền và CatBoost. Mỗi lượt học từ đầu Train đến một mốc muộn dần, chọn ngưỡng trên khối kế tiếp và đo chi phí trên khối sau đó. Notebook lưu tham số, bảng mã, mô hình, xác suất thô trên Calibration và báo cáo chi tiết.
 
+[Notebook Ngày 10](notebooks/09_calibration.ipynb) giữ nguyên điểm LightGBM của phiên GPU 14. Mỗi bộ hiệu chỉnh chỉ học trên lịch sử trước khối chấm. Giữ riêng xác suất ngoài mẫu để phân tích trên Calibration và bộ Platt học lại trên toàn bộ Calibration để dùng cho giao dịch về sau.
+
 Xem [hướng dẫn chạy riêng trên Kaggle](notebooks/README.md) để thêm dữ liệu cuộc thi, chạy lại và lưu Output. GitHub chỉ nhận mã nguồn, cấu hình và tài liệu. Không đưa dữ liệu thi hoặc tệp Parquet lên repo.
 
 ## Chạy trên máy cá nhân
@@ -61,9 +64,9 @@ uv run --locked ruff format --check .
 uv run --locked pytest
 ```
 
-Huấn luyện bằng [GPU trên Kaggle](notebooks/README.md). Lệnh `uv run --locked make reproduce` mặc định dùng GPU, chạy hai đợt tối ưu và ghi báo cáo vào `artifacts/day-09-gpu/README.md` nếu không chỉ định thư mục đầu ra. Các lệnh huấn luyện qua Make dùng GPU cho LightGBM, CatBoost và XGBoost. Máy kiểm thử không cần GPU.
+Huấn luyện bằng [GPU trên Kaggle](notebooks/README.md). Lệnh `uv run --locked make reproduce` dùng GPU OpenCL hỗ trợ FP64 và đầu ra phiên 14 ở `artifacts/day-09-gpu/` để ghi báo cáo vào `artifacts/day-10/README.md`. Trên Windows có MinGW, dùng `mingw32-make`. Máy chỉ kiểm thử hoặc kiểm tra lại kết quả không cần GPU.
 
-Để nạp lại bốn mô hình và kiểm tra kết quả đã lưu, chạy `uv run --locked python -X utf8 -m fraud_detection.day09 --verify-only --report-dir artifacts/day-09-gpu` hoặc thay đường dẫn bằng thư mục Output đã tải về. Để chạy riêng một ngày từ Ngày 2 đến Ngày 8, dùng đích Make tương ứng, ví dụ `reproduce-day08` để so sánh từng nhóm đặc trưng.
+Để kiểm tra xác suất và chỉ số đã lưu, chạy `uv run --locked python -X utf8 -m fraud_detection.day10 --verify-only`. Có thể thêm `--report-dir` trỏ tới thư mục Output đã tải về. Để chạy riêng một ngày từ Ngày 2 đến Ngày 9, dùng đích Make tương ứng. Khi chạy lại Ngày 9, dùng `reproduce-day09 REPORT_DIR=artifacts/day-09-new` để bảo toàn bản gốc phiên 14.
 
 ## Cấu trúc dự án
 
