@@ -2,7 +2,7 @@
 
 [![Python CI](https://github.com/TruongTrikhai/FraudDetection/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TruongTrikhai/FraudDetection/actions/workflows/ci.yml)
 
-Dự án phát hiện gian lận trên giao dịch IEEE-CIS. Mục tiêu là so sánh chi phí bỏ sót gian lận và chặn nhầm giao dịch hợp lệ. **Ngày 11** so sánh ngưỡng cố định M2 và ngưỡng theo giá trị giao dịch M3 trên cùng xác suất Platt trong Calibration. Test dành cho Ngày 13.
+Dự án phát hiện gian lận trên giao dịch IEEE-CIS. Mục tiêu là so sánh chi phí bỏ sót gian lận và chặn nhầm giao dịch hợp lệ. **Ngày 12** bổ sung lựa chọn xác thực (STEP_UP) và kiểm tra [27 kịch bản chi phí](reports/sensitivity.md) trên Calibration. Xác thực là mô phỏng. Test dành cho Ngày 13.
 
 ## Tiến độ
 
@@ -19,6 +19,7 @@ Dự án phát hiện gian lận trên giao dịch IEEE-CIS. Mục tiêu là so 
 | Ngày 9 | [Optuna, kiểm định theo thời gian và chọn mô hình](reports/day-09/README.md) | 60 lần thử trên GPU T4. LightGBM giảm 3,80% chi phí kiểm định trong Train. B2 rẻ hơn 795,68 USD trên Calibration |
 | Ngày 10 | [Hiệu chỉnh xác suất và biểu đồ độ tin cậy](reports/day-10/README.md) | Platt có Brier thấp nhất trên 35.433 dòng ngoài mẫu. Điểm thô có ECE thấp nhất với 10 khoảng |
 | Ngày 11 | [Ngưỡng động và chi phí M2, M3](reports/day-11/README.md) | M3 giảm 1.032,00 USD (0,86%) trên 35.433 giao dịch. Khoảng 95% chứa 0, chưa thể kết luận M3 tốt hơn trên dữ liệu mới |
+| Ngày 12 | [Ba hành động và độ nhạy](reports/day-12/README.md) | M4 xác thực 12,86% giao dịch ở kịch bản cơ sở. Chi phí mô phỏng thấp hơn M3 44.700,70 USD (37,39%) |
 
 Mỗi ngày có một báo cáo tại `reports/day-XX/README.md`. Mỗi phần được cập nhật ngay khi hoàn thành, kèm tệp đã tạo, cách kiểm tra, kết quả và việc còn chờ.
 
@@ -46,6 +47,8 @@ Mỗi ngày có một báo cáo tại `reports/day-XX/README.md`. Mỗi phần �
 
 [Notebook Ngày 11](notebooks/10_decision_engine.ipynb) tái lập xác suất Platt của phiên 16. M2 khóa ngưỡng 16,27% trên 23.621 dòng đầu. [Bộ quyết định M3](app/decision_engine.py) tính ngưỡng riêng cho từng giao dịch. Trên ba khối tiếp theo, M3 chặn nhầm ít hơn 62 giao dịch và bỏ lọt thêm 11 ca gian lận. Xem [chi phí và giới hạn của phép so sánh](reports/day-11/README.md).
 
+[Notebook Ngày 12](notebooks/11_sensitivity.ipynb) so sánh M2, M3 và M4 trên cùng 35.433 giao dịch. M4 chọn duyệt, xác thực hoặc chặn. [Kịch bản cơ sở](config.yaml) giả định phí 1 USD mỗi lượt xác thực, ngăn 70% giao dịch gian lận trong nhóm này và khiến 5% khách hợp lệ bỏ giao dịch. IEEE-CIS không cung cấp kết quả xác thực. Xem [bảng độ nhạy và các điểm hòa vốn](reports/sensitivity.md).
+
 Xem [hướng dẫn chạy riêng trên Kaggle](notebooks/README.md) để thêm dữ liệu cuộc thi, chạy lại và lưu Output. GitHub chỉ nhận mã nguồn, cấu hình và tài liệu. Không đưa dữ liệu thi hoặc tệp Parquet lên repo.
 
 ## Chạy trên máy cá nhân
@@ -67,9 +70,9 @@ uv run --locked ruff format --check .
 uv run --locked pytest
 ```
 
-Huấn luyện bằng [GPU trên Kaggle](notebooks/README.md). Lệnh `uv run --locked make reproduce` dùng GPU OpenCL hỗ trợ FP64 và đầu ra phiên 14 ở `artifacts/day-09-gpu/` để ghi báo cáo vào `artifacts/day-11/README.md`. Trên Windows có MinGW, dùng `mingw32-make`. Máy chỉ kiểm thử hoặc kiểm tra lại kết quả không cần GPU.
+Huấn luyện bằng [GPU trên Kaggle](notebooks/README.md). Lệnh `uv run --locked make reproduce` dùng GPU OpenCL hỗ trợ FP64 và đầu ra phiên 14 ở `artifacts/day-09-gpu/` để ghi báo cáo vào `artifacts/day-12/README.md`. Trên Windows có MinGW, dùng `mingw32-make`. Máy chỉ kiểm thử hoặc kiểm tra lại kết quả không cần GPU.
 
-Để kiểm tra xác suất, quyết định và chỉ số đã lưu, chạy `uv run --locked python -X utf8 -m app.day11 --verify-only`. Có thể thêm `--report-dir` trỏ tới thư mục Output đã tải về. Để chạy riêng một ngày từ Ngày 2 đến Ngày 10, dùng đích Make tương ứng, ví dụ `make reproduce-day10`. Khi chạy lại Ngày 9, dùng `reproduce-day09 REPORT_DIR=artifacts/day-09-new` để bảo toàn bản gốc phiên 14.
+Để kiểm tra xác suất, quyết định và chỉ số đã lưu, chạy `uv run --locked python -X utf8 -m app.day12 --verify-only`. Có thể thêm `--report-dir` trỏ tới thư mục Output đã tải về. Để chạy riêng một ngày từ Ngày 2 đến Ngày 11, dùng đích Make tương ứng, ví dụ `make reproduce-day11`. Khi chạy lại Ngày 9, dùng `reproduce-day09 REPORT_DIR=artifacts/day-09-new` để bảo toàn bản gốc phiên 14.
 
 ## Cấu trúc dự án
 

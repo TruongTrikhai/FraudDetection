@@ -31,3 +31,9 @@ cost_matrix:
   false_negative_amount_rate: 1.0
   false_positive_base: 5.0
   false_positive_amount_rate: 0.15
+
+# Ngày 12. Giả định mô phỏng, IEEE-CIS không có kết quả xác thực bổ sung.
+step_up:
+  c_su: 1.0  # USD cho mỗi lần yêu cầu xác thực
+  r: 0.70    # Tỷ lệ chặn được gian lận trong nhóm xác thực
+  a: 0.05    # Tỷ lệ khách hợp lệ bỏ giao dịch khi phải xác thực

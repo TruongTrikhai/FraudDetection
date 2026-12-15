@@ -76,7 +76,7 @@ Mở [notebook Ngày 11](../../notebooks/10_decision_engine.ipynb) theo [hướn
 
 ```powershell
 uv sync --locked
-uv run --locked make reproduce
+uv run --locked make reproduce-day11
 uv run --locked python -X utf8 -m app.day11 --verify-only
 uv run --locked pytest -q tests/test_decision_engine.py tests/test_day11.py
 ```

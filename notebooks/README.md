@@ -1,6 +1,6 @@
 # Chạy riêng trên Kaggle
 
-Các notebook lấy mã từ [TruongTrikhai/FraudDetection](https://github.com/TruongTrikhai/FraudDetection) và tạo môi trường riêng theo `uv.lock`. Các ngày 1–9 có thể chạy với hai CSV huấn luyện. Ngày 10 và 11 cần điểm của mô hình đã khóa từ phiên 14.
+Các notebook lấy mã từ [TruongTrikhai/FraudDetection](https://github.com/TruongTrikhai/FraudDetection) và tạo môi trường riêng theo `uv.lock`. Các ngày 1–9 có thể chạy với hai CSV huấn luyện. Các ngày 10–12 cần điểm của mô hình đã khóa từ phiên 14.
 
 ## Chuẩn bị
 
@@ -8,9 +8,15 @@ Các notebook lấy mã từ [TruongTrikhai/FraudDetection](https://github.com/T
 2. Mở notebook riêng tư của dự án. Nếu chạy lần đầu trên tài khoản khác, nhập tệp của ngày cần chạy. Bật Internet rồi thêm dữ liệu cuộc thi bằng **Add Data**.
 3. Kiểm tra biến `INPUT` ở ô mã đầu tiên. Thư mục này phải chứa trực tiếp `train_transaction.csv` và `train_identity.csv`. Nếu đường dẫn tự nhận khác với thư mục hiển thị trong Kaggle, sửa `INPUT` theo đường dẫn thật.
 
+## Ngày 12 · Xác thực bổ sung và độ nhạy
+
+Chọn [11_sensitivity.ipynb](11_sensitivity.ipynb), bật **GPU T4** và Internet. Giữ notebook riêng tư. Dùng nguồn của phiên 18 gồm dữ liệu cuộc thi và `lightgbm-v14.npy` từ nguồn điểm riêng tư. Cũng có thể dùng trực tiếp hai tệp Output phiên 14 theo hướng dẫn Ngày 10 nếu Kaggle hỗ trợ gắn đúng phiên bản.
+
+Chọn **Save Version → Save & Run All**. Lệnh `make reproduce` tái lập Platt bằng GPU, chạy cả 27 kịch bản trên Calibration và ghi [bảng độ nhạy](../reports/sensitivity.md). Kiểm tra [README Ngày 12](../reports/day-12/README.md). Tải và giữ riêng `decisions.parquet`, `metrics.json`, `sensitivity.csv`, báo cáo, biểu đồ và các tệp môi trường. Kiểm tra bằng `uv run --locked python -X utf8 -m app.day12 --verify-only --day09-dir <thư_mục_phiên_14> --report-dir <thư_mục_kết_quả>`.
+
 ## Ngày 11 · Ngưỡng chặn theo số tiền
 
-Chọn [10_decision_engine.ipynb](10_decision_engine.ipynb), bật **GPU T4** và Internet. Thêm Output riêng tư của **phiên 14** như hướng dẫn Ngày 10. Chọn **Save Version → Save & Run All**. Notebook gọi `make reproduce`, học lại ba lượt Platt bằng OpenCL trên GPU và đối chiếu dãy xác suất với mã băm của phiên 16. Không cần huấn luyện lại LightGBM.
+Chọn [10_decision_engine.ipynb](10_decision_engine.ipynb), bật **GPU T4** và Internet. Dùng nguồn điểm riêng tư và dữ liệu cuộc thi như Ngày 12. Chọn **Save Version → Save & Run All**. Notebook gọi `make reproduce` tại commit `342ace2` của phiên 18, học lại ba lượt Platt bằng OpenCL trên GPU và đối chiếu dãy xác suất với mã băm của phiên 16. Trên nhánh hiện tại dùng `make reproduce-day11`.
 
 Kiểm tra [báo cáo Ngày 11](../reports/day-11/README.md). Tải riêng `decisions.parquet`, `metrics.json`, `decisions.png`, `README.md` cùng các tệp môi trường và nhật ký GPU. Để kiểm tra lại trên máy, dùng `uv run --locked python -X utf8 -m app.day11 --verify-only --day09-dir <thư_mục_phiên_14> --report-dir <thư_mục_kết_quả>`.
 

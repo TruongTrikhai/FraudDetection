@@ -26,6 +26,12 @@ def _check_numbers(section: object, keys: set[str], name: str) -> None:
             raise ValueError(f"{name}.{key} must be a finite non-negative number")
 
 
+def validate_step_up(section: dict) -> None:
+    _check_numbers(section, {"c_su", "r", "a"}, "step_up")
+    if section["r"] > 1 or section["a"] > 1:
+        raise ValueError("step_up.r and step_up.a must be probabilities in [0, 1]")
+
+
 def load_config(path: Path | str = "config.yaml") -> dict:
     """Fail before reading data if the experiment settings are invalid."""
     config = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
@@ -67,6 +73,9 @@ def load_config(path: Path | str = "config.yaml") -> dict:
     if min(ratios) <= 0 or not math.isclose(sum(ratios), 1.0):
         raise ValueError("split ratios must be positive and sum to 1")
     _check_numbers(config.get("cost_matrix"), COSTS, "cost_matrix")
+    # Archived configurations from the two-action experiments predate STEP_UP.
+    if "step_up" in config:
+        validate_step_up(config["step_up"])
     device = os.environ.get("FRAUD_TRAIN_DEVICE", "cpu")
     if device not in {"cpu", "gpu"}:
         raise ValueError("FRAUD_TRAIN_DEVICE must be cpu or gpu")
