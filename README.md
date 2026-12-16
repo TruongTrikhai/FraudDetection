@@ -7,7 +7,7 @@ A fraud score leaves an operational question open. Should we approve the payment
 
 With approval and blocking alone, the amount-dependent policy reduced modeled loss by **$20,795.82 (4.75%)** against a LightGBM baseline whose threshold was already optimized. Adding simulated verification raised the estimated saving to **$162,636.81 (37.15%)**. Verification outcomes are unavailable in IEEE-CIS, so the larger figure depends on assumptions about intervention and customer behavior.
 
-[Open the interactive demo](https://huggingface.co/spaces/pekaboo2401/fraud-detection-demo) · [Read the model card](MODEL_CARD.md) · [Inspect the frozen results](reports/day-13/metrics.json) · [Browse daily reports](#daily-reports)
+[Open the interactive demo](https://huggingface.co/spaces/pekaboo2401/fraud-detection-demo) · [Watch the 3-minute walkthrough](reports/day-24/demo.mp4) · [Read the model card](MODEL_CARD.md) · [Inspect the frozen results](reports/day-13/metrics.json) · [Browse daily reports](#daily-reports)
 
 ## Try the application
 
@@ -152,6 +152,10 @@ uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 Leave `FRAUD_DEMO` unset for research. The native server returns raw and Platt probabilities, costs, UID history and the largest positive log-odds contributions. With `data/interim/merged.parquet`, the private model files and version 21 `actions.parquet` in the model directory, `make reproduce-day21` replays the saved actions without labels. Run `make dashboard` to open [the private viewer](http://127.0.0.1:8501). All 118,108 decisions across 462 requests matched the frozen recording.
 
+## Interview materials
+
+The [interview guide](reports/day-24/README.md) includes a CV bullet, eight questions with evidence-based answers, a timed walkthrough and [English captions](reports/day-24/demo.en.srt).
+
 ## Daily reports
 
 Each English summary links to its supporting material. Days 1–21 retain the original Vietnamese technical notes.
@@ -169,4 +173,4 @@ Each English summary links to its supporting material. Days 1–21 retain the or
 | 9 | [GPU tuning with temporal validation](reports/day-09/README.md) | 21 | [Private replay and Streamlit dashboard](reports/day-21/README.md) |
 | 10 | [Probability calibration](reports/day-10/README.md) | 22 | [Packaging and public demo](reports/day-22/README.md) |
 | 11 | [Amount-dependent decisions](reports/day-11/README.md) | 23 | [Documentation and release](reports/day-23/README.md) |
-| 12 | [Verification and sensitivity](reports/day-12/README.md) | | |
+| 12 | [Verification and sensitivity](reports/day-12/README.md) | 24 | [Interview and demo](reports/day-24/README.md) |

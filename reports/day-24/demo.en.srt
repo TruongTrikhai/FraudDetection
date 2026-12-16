@@ -1,0 +1,254 @@
+1
+00:00:00,350 --> 00:00:03,955
+What would you do with a two hundred and
+fifty dollar payment?
+
+2
+00:00:03,955 --> 00:00:06,106
+In this demo, we will follow a single
+
+3
+00:00:06,106 --> 00:00:08,897
+transaction from the simulator to the
+dashboard.
+
+4
+00:00:08,897 --> 00:00:10,467
+Every payment is synthetic.
+
+5
+00:00:10,467 --> 00:00:12,851
+The score uses fixed example weights, and
+
+6
+00:00:12,851 --> 00:00:15,351
+the policy comes from the research
+project.
+
+7
+00:00:18,350 --> 00:00:21,943
+The simulator generates four hundred and
+eighty payments and
+
+8
+00:00:21,943 --> 00:00:24,158
+sends them one at a time to Fast API.
+
+9
+00:00:24,158 --> 00:00:27,631
+The final payment is a mobile purchase in
+product group R.
+
+10
+00:00:27,631 --> 00:00:31,164
+The request carries an amount, a time, and
+identity fields.
+
+11
+00:00:31,164 --> 00:00:32,601
+There is no fraud label.
+
+12
+00:00:35,350 --> 00:00:38,938
+Redis reads the history before recording
+the current event.
+
+13
+00:00:38,938 --> 00:00:42,100
+This key has five earlier payments in the
+last hour.
+
+14
+00:00:42,100 --> 00:00:45,019
+Events in the same second cannot see each
+other.
+
+15
+00:00:45,019 --> 00:00:47,513
+The key is a proxy for grouping activity.
+
+16
+00:00:47,513 --> 00:00:50,067
+It does not establish a person's identity.
+
+17
+00:00:53,350 --> 00:00:55,976
+The starting value is minus six point one.
+
+18
+00:00:55,976 --> 00:00:58,978
+Product group adds three point five,
+amount adds
+
+19
+00:00:58,978 --> 00:01:01,855
+two point five, and mobile adds two point
+two.
+
+20
+00:01:01,855 --> 00:01:04,168
+The sum is two point one in log odds.
+
+21
+00:01:04,168 --> 00:01:07,358
+The sigmoid converts this into an
+illustrative risk
+
+22
+00:01:07,358 --> 00:01:09,796
+of eighty nine point zero nine percent.
+
+23
+00:01:11,350 --> 00:01:13,747
+Approval puts the full amount at risk.
+
+24
+00:01:13,747 --> 00:01:16,523
+Verification adds a fee, possible fraud
+that
+
+25
+00:01:16,523 --> 00:01:19,741
+gets through, and abandonment by genuine
+customers.
+
+26
+00:01:19,741 --> 00:01:21,696
+Blocking risks a false decline.
+
+27
+00:01:21,696 --> 00:01:25,419
+Here the estimated costs are about two
+hundred twenty three
+
+28
+00:01:25,419 --> 00:01:29,456
+dollars, sixty eight dollars, and four
+dollars sixty four cents.
+
+29
+00:01:31,350 --> 00:01:33,617
+Blocking has the lowest expected cost.
+
+30
+00:01:33,617 --> 00:01:36,720
+The response contains the three costs, the
+decision,
+
+31
+00:01:36,720 --> 00:01:39,703
+the prior activity and the positive
+contributions.
+
+32
+00:01:39,703 --> 00:01:42,626
+We checked the response against the
+decision log.
+
+33
+00:01:42,626 --> 00:01:46,981
+The simulator also writes a separate
+recording for the dashboard to read.
+
+34
+00:01:49,350 --> 00:01:52,961
+The transaction feed shows two hundred
+thirty one approvals, one
+
+35
+00:01:52,961 --> 00:01:56,573
+hundred ninety three verification requests
+and fifty six blocks.
+
+36
+00:01:56,573 --> 00:01:59,451
+The last payment is number four hundred
+and eighty.
+
+37
+00:01:59,451 --> 00:02:01,708
+You can inspect the amount and the prior
+
+38
+00:02:01,708 --> 00:02:04,812
+hour count without exposing the underlying
+identifiers.
+
+39
+00:02:07,350 --> 00:02:09,877
+Now suppose verification stops no fraud.
+
+40
+00:02:09,877 --> 00:02:12,467
+All one hundred ninety three verification
+
+41
+00:02:12,467 --> 00:02:14,741
+requests switch to direct decisions.
+
+42
+00:02:14,741 --> 00:02:16,510
+Our example remains blocked.
+
+43
+00:02:16,510 --> 00:02:19,353
+Both totals use the same revised
+assumptions.
+
+44
+00:02:19,353 --> 00:02:21,691
+The sliders change the scenario while
+
+45
+00:02:21,691 --> 00:02:24,091
+leaving the original recording intact.
+
+46
+00:02:25,350 --> 00:02:27,380
+The drift view compares the replay
+
+47
+00:02:27,380 --> 00:02:29,769
+with a synthetic reference distribution.
+
+48
+00:02:29,769 --> 00:02:32,218
+Amount PSI is about zero point six three,
+
+49
+00:02:32,218 --> 00:02:34,845
+above the alert threshold of zero point
+two.
+
+50
+00:02:34,845 --> 00:02:36,756
+This is a reason to investigate.
+
+51
+00:02:36,756 --> 00:02:40,996
+We would need mature labels to measure any
+change in model performance.
+
+52
+00:02:42,350 --> 00:02:46,191
+On the separate research holdout, the two
+action policy reduced modeled
+
+53
+00:02:46,191 --> 00:02:50,249
+loss by four point seven five percent
+against threshold optimized LightGBM.
+
+54
+00:02:50,249 --> 00:02:52,629
+Simulated verification raised that figure
+to
+
+55
+00:02:52,629 --> 00:02:54,577
+thirty seven point one five percent.
+
+56
+00:02:54,577 --> 00:02:58,256
+Live verification results would be needed
+to validate that estimate.
