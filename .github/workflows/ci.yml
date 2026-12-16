@@ -33,8 +33,9 @@ jobs:
         timeout-minutes: 8
         run: |
           docker compose up -d
-          docker compose wait simulator
-          test "$(docker inspect -f '{{.State.ExitCode}}' "$(docker compose ps -aq simulator)")" = 0
+          simulator="$(docker compose ps -aq simulator)"
+          test -n "$simulator"
+          test "$(docker wait "$simulator")" = 0
           curl --fail --retry 8 --retry-connrefused http://127.0.0.1:8502/_stcore/health
           docker compose exec -T dashboard python - <<'PY'
           from app.demo import RUN, TOTAL

@@ -13,6 +13,7 @@ The model card records intended use, risks, missing evidence and controls requir
 - The clean local clone of `dd76385` started with `docker compose up -d` and no local Kaggle data. The simulator exited with code zero. Redis, FastAPI and Streamlit passed health checks. A browser replay and the API log both showed 480 synthetic decisions.
 - The [public Space](https://huggingface.co/spaces/pekaboo2401/fraud-detection-demo) uses five public files. The [Docker build](../../.dockerignore) excludes local data, model files, caches, reports and secrets.
 - Project metadata and the lockfile use version `1.0.0`. The release tag `v1.0` covers the final reviewed tree, including the interview materials. The [workflow](../../.github/workflows/ci.yml) runs formatting, tests, isolated monitoring checks and a four-service smoke test.
+- Local validation passed 312 project tests and 14 monitoring tests. The monitoring environment reported 10 dependency deprecation warnings. Rebuilding the aggregate report produced byte-identical metrics and Markdown. The release check reads the simulator's exit code by container ID so it also works when replay finishes before the check starts.
 
 ## Reproduce the checks
 
