@@ -1020,6 +1020,19 @@ dashboard = [
     { name = "pandas" },
     { name = "streamlit" },
 ]
+demo = [
+    { name = "altair" },
+    { name = "fastapi" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "pandas" },
+    { name = "polars" },
+    { name = "pydantic" },
+    { name = "pyyaml" },
+    { name = "redis" },
+    { name = "streamlit" },
+    { name = "uvicorn" },
+]
 dev = [
     { name = "httpx2" },
     { name = "pre-commit" },
@@ -1055,6 +1068,18 @@ dashboard = [
     { name = "altair", specifier = ">=5,<7" },
     { name = "pandas", specifier = ">=2.2,<4" },
     { name = "streamlit", specifier = ">=1.55,<2" },
+]
+demo = [
+    { name = "altair", specifier = ">=5,<7" },
+    { name = "fastapi", specifier = ">=0.115,<1" },
+    { name = "numpy", specifier = ">=1.26,<3" },
+    { name = "pandas", specifier = ">=2.2,<4" },
+    { name = "polars", specifier = ">=1.35,<2" },
+    { name = "pydantic", specifier = ">=2.10,<3" },
+    { name = "pyyaml", specifier = ">=6,<7" },
+    { name = "redis", specifier = ">=5.2,<7" },
+    { name = "streamlit", specifier = ">=1.55,<2" },
+    { name = "uvicorn", specifier = ">=0.34,<1" },
 ]
 dev = [
     { name = "httpx2" },

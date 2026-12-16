@@ -70,11 +70,11 @@ def reproduce(data_dir: Path, report_dir: Path) -> None:
         online = store.process_batch(events)
     error = compare(online, offline)
     report = (
-        "# Ngày 14 · Đối chiếu Redis với Polars\n\n"
-        f"Redis {version} xử lý {events.height} giao dịch đầu Train theo thời gian. "
-        f"Đối chiếu {len(FEATURES)} đặc trưng mỗi dòng với hàm ngoại tuyến Ngày 7. "
-        "Khóa, kiểu dữ liệu, các vị trí null và giá trị nguyên đều khớp. "
-        f"Sai số tuyệt đối lớn nhất là {error:.12g} (yêu cầu dưới {TOLERANCE:g}).\n"
+        "# Day 14 · Redis and Polars parity\n\n"
+        f"Redis {version} processed the first {events.height} Train events in order. "
+        f"Checked {len(FEATURES)} features per row against Day 7. "
+        "Keys, types, null positions and integers matched. "
+        f"Maximum absolute error was {error:.12g} (limit {TOLERANCE:g}).\n"
     )
     report_dir.mkdir(parents=True, exist_ok=True)
     (report_dir / "README.md").write_text(report, encoding="utf-8")

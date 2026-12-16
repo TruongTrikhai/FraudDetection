@@ -11,7 +11,7 @@ import pandas as pd
 
 from app.decision_engine import decide_three, expected_costs
 
-ACTIONS = {"APPROVE": "Duyệt", "STEP_UP": "Xác thực", "BLOCK": "Chặn"}
+ACTIONS = {"APPROVE": "Approve", "STEP_UP": "Step up", "BLOCK": "Block"}
 
 
 def current_run(directory: Path) -> Path:

@@ -169,23 +169,23 @@ def machine() -> dict:
 def render(result: dict) -> str:
     host = result["machine"]
     lines = [
-        "# Ngày 18 · Đo độ trễ POST /score",
+        "# Day 18 · POST /score latency",
         "",
-        f"{host['cpu']}, {host['physical_cores']} nhân, {host['logical_cores']} luồng, "
+        f"{host['cpu']}, {host['physical_cores']} cores, {host['logical_cores']} threads, "
         f"RAM {host['ram_gib']} GiB. {host['os']}, Python {host['python']}, "
         f"Locust {host['locust']}, Redis {host['redis_server']}.",
     ]
     for run in result["profiles"]:
         lines += [
             "",
-            f"## {run['users']} người dùng ảo",
+            f"## {run['users']} virtual user(s)",
             "",
-            f"Đã đối soát {run['matched_decisions']} quyết định. "
-            f"Loại {run['warmup_requests']} yêu cầu khởi động, "
-            f"đo {run['measured_requests']} yêu cầu, {run['http_failures']} lỗi HTTP. "
-            f"Thông lượng {run['requests_per_second']:.2f} yêu cầu/giây.",
+            f"Matched {run['matched_decisions']} decisions. "
+            f"Excluded {run['warmup_requests']} warm-up requests, "
+            f"measured {run['measured_requests']} requests, {run['http_failures']} HTTP errors. "
+            f"Throughput was {run['requests_per_second']:.2f} requests per second.",
             "",
-            "| Phép đo (ms) | p50 | p95 | p99 |",
+            "| Measure (ms) | p50 | p95 | p99 |",
             "| --- | ---: | ---: | ---: |",
         ]
         for name, p in run["latency_ms"].items():

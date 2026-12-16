@@ -122,11 +122,11 @@ def reproduce(data_dir: Path, report_dir: Path) -> None:
     directory = artifact_dir()
     result = verify(directory, *calibration_prefix(data_dir, directory))
     report = (
-        "# Ngày 16 · Kiểm tra API với Kaggle\n\n"
-        f"Cả {result['rows']} giao dịch đầu Calibration khớp dữ liệu mã hóa, "
-        "quyết định M4 và các trường lịch sử.\n\n"
-        f"Sai số lớn nhất trước Platt là {result['max_abs_error']['raw_probability']:.12g}, "
-        f"sau Platt là {result['max_abs_error']['fraud_probability']:.12g}.\n"
+        "# Day 16 · API parity with Kaggle\n\n"
+        f"All {result['rows']} initial Calibration rows matched on encoded values, "
+        "M4 actions and history.\n\n"
+        f"Peak error before Platt was {result['max_abs_error']['raw_probability']:.12g}, "
+        f"after Platt it was {result['max_abs_error']['fraud_probability']:.12g}.\n"
     )
     report_dir.mkdir(parents=True, exist_ok=True)
     (report_dir / "api.json").write_text(

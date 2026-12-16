@@ -34,7 +34,7 @@ HISTORIES = (*ENTITIES, ("ProductCD", "product", None))
 def connect() -> Redis:
     """Use the loopback port exposed by this project's Docker Compose service."""
     return Redis(
-        host="127.0.0.1",
+        host=os.getenv("FRAUD_REDIS_HOST", "127.0.0.1"),
         port=int(os.getenv("FRAUD_REDIS_PORT", "6379")),
         socket_connect_timeout=3,
         socket_timeout=10,

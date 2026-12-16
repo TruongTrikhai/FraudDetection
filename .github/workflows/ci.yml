@@ -29,3 +29,17 @@ jobs:
         run: uv run --locked --group dashboard pytest
       - name: Check weekly drift in the isolated Evidently environment
         run: uv run --project monitoring --locked python -m pytest -c monitoring/pyproject.toml monitoring/tests
+      - name: Check the four-service demo without private inputs
+        timeout-minutes: 8
+        run: |
+          docker compose up -d
+          docker compose wait simulator
+          test "$(docker inspect -f '{{.State.ExitCode}}' "$(docker compose ps -aq simulator)")" = 0
+          curl --fail --retry 8 --retry-connrefused http://127.0.0.1:8502/_stcore/health
+          docker compose exec -T dashboard python - <<'PY'
+          from app.demo import RUN, TOTAL
+          from app.playback import current_run, snapshot
+          data, n, _, state = snapshot(current_run(RUN))
+          assert state == "complete" and len(data) == n == TOTAL
+          assert set(data.action) == {"APPROVE", "STEP_UP", "BLOCK"}
+          PY

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transaction monitor · Fraud Detection</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="replay.js"></script>
+  <script defer src="demo.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" fill="#10324e" rx="12"/><path d="M12 33V23 M32 33V11" stroke="#76dfd0" stroke-width="6"/><path d="M22 33V17" stroke="white" stroke-width="6"/></svg>
+      <div><small>Synthetic demo · Illustrative scores</small><h1>Transaction monitor</h1></div></div>
+      <span id="state" class="badge APPROVE"></span>
+    </header>
+    <section id="metrics" aria-label="Decision totals"></section>
+    <nav aria-label="Views">
+      <button data-page="feed" aria-pressed="true">Transaction feed</button>
+      <button data-page="explain">Explanation</button>
+      <button data-page="cost">Cost matrix</button>
+      <button data-page="drift">Drift</button>
+    </nav>
+    <div id="controls">
+      <button id="play" class="primary">Replay</button>
+      <button id="first">First</button>
+      <button id="latest">Latest</button>
+      <select id="speed" aria-label="Playback speed"><option value="5">5 tx/s</option><option value="20" selected>20 tx/s</option><option value="100">100 tx/s</option></select>
+      <input id="seek" aria-label="Playback position" type="range" min="1">
+      <output id="position" for="seek"></output>
+    </div>
+    <section id="feed">
+      <div class="columns"><div class="panel">
+        <h2>Risk by transaction sequence</h2>
+        <div id="legend"></div>
+        <svg id="scatter" viewBox="0 0 700 263" role="img" aria-label="Risk by payment sequence, colored by action"></svg>
+        <p>Select a payment in the table or use the slider to inspect a decision.</p>
+      </div><article class="panel" id="selection"></article></div>
+      <div class="row"><h2>Recent transactions</h2>
+        <select id="filter" aria-label="Filter by decision">
+          <option value="">All decisions</option>
+          <option value="APPROVE">Approve</option><option value="STEP_UP">Step up</option><option value="BLOCK">Block</option>
+        </select>
+      </div>
+      <div class="panel scroll"><table><thead><tr><th>Sequence</th><th>Amount (USD)</th><th>Prior hour, same UID</th><th>Risk</th><th>Decision</th></tr></thead><tbody id="events"></tbody></table></div>
+    </section>
+    <section id="explain" hidden>
+      <div class="columns">
+        <article class="panel" id="detail"></article>
+        <article class="panel" id="decision"></article>
+      </div>
+    </section>
+    <section id="cost" hidden>
+      <div class="columns">
+        <article class="panel"><h2>Explore alternative costs</h2><p>Changes apply only in this browser. The recorded decisions stay fixed.</p>
+          <div id="sliders"></div><button id="reset">Reset to M4 defaults</button></article>
+        <article class="panel" id="comparison"></article>
+      </div>
+    </section>
+    <section id="drift" class="panel" hidden></section>
+    <footer>Synthetic payments · Fixed example weights · No customer data or trained model
+    <a href="https://github.com/TruongTrikhai/FraudDetection" target="_blank" rel="noopener noreferrer">Research &amp; source ↗</a></footer>
+  </main>
+</body>
+</html>

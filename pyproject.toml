@@ -29,6 +29,16 @@ build-backend = "uv_build"
 module-name = "fraud_detection"
 
 [dependency-groups]
+demo = [
+    { include-group = "dashboard" },
+    "fastapi>=0.115,<1",
+    "numpy>=1.26,<3",
+    "polars>=1.35,<2",
+    "pydantic>=2.10,<3",
+    "pyyaml>=6,<7",
+    "redis>=5.2,<7",
+    "uvicorn>=0.34,<1",
+]
 dashboard = [
     "streamlit>=1.55,<2",
     "pandas>=2.2,<4",

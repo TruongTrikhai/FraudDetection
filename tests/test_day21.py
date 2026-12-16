@@ -197,9 +197,9 @@ def test_dashboard_renders_local_snapshot(tmp_path, monkeypatch):
     app = AppTest.from_file(str(replay.ROOT / "app/dashboard.py"), default_timeout=20).run()
     assert not app.exception
     assert [tab.label for tab in app.tabs] == [
-        "Luồng giao dịch",
+        "Transaction feed",
         "SHAP",
-        "Ma trận chi phí",
+        "Cost matrix",
         "Drift",
     ]
     assert before == sha256(path)

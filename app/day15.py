@@ -71,14 +71,14 @@ def reproduce(data_dir: Path, report_dir: Path) -> None:
         result = replay(events, store, config["seed"])
         result["redis_version"] = client.info("server")["redis_version"]
     report = (
-        "# Ngày 15 · Kiểm tra Redis và Polars trên Train\n\n"
-        f"Lấy {result['sample_rows']} giao dịch không hoàn lại với seed {result['seed']}. "
-        f"Đã so sánh {result['sample_cells']} giá trị thuộc {result['features']} đặc trưng, "
-        f"gồm {result['sample_nulls']} giá trị null. "
-        f"Sai số tuyệt đối lớn nhất của mẫu là {result['sample_max_abs_error']:.12g}.\n\n"
-        f"Trên toàn bộ {result['history_rows']} giao dịch Train, "
-        f"sai số tuyệt đối lớn nhất là {result['history_max_abs_error']:.12g}. "
-        f"Cả hai phép kiểm tra đều đạt yêu cầu dưới {TOLERANCE:g}.\n"
+        "# Day 15 · Redis and Polars on Train\n\n"
+        f"Sampled {result['sample_rows']} rows without replacement using seed {result['seed']}. "
+        f"Checked {result['sample_cells']} values across {result['features']} features, "
+        f"including {result['sample_nulls']} nulls. "
+        f"Maximum sample error was {result['sample_max_abs_error']:.12g}.\n\n"
+        f"Across all {result['history_rows']} Train rows, "
+        f"maximum absolute error was {result['history_max_abs_error']:.12g}. "
+        f"Both errors were below {TOLERANCE:g}.\n"
     )
     report_dir.mkdir(parents=True, exist_ok=True)
     (report_dir / "parity.json").write_text(

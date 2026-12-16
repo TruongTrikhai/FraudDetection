@@ -159,7 +159,9 @@ def run(data, config, out, *, trainer=None):
     else:
         day10._write(manifest, result)
         (out / "README.md").write_text(
-            report(result) + f"\nGPU học Platt · {trainer.device}\n", encoding="utf-8", newline="\n"
+            report(result) + f"\nPlatt training GPU · {trainer.device}\n",
+            encoding="utf-8",
+            newline="\n",
         )
     return result
 

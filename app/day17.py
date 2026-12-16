@@ -86,12 +86,12 @@ def audit(data_dir: Path) -> dict:
 def reproduce(data_dir: Path, report_dir: Path) -> None:
     result = audit(data_dir)
     report = (
-        "# Ngày 17 · Kiểm tra đóng góp LightGBM\n\n"
-        f"Đã đối chiếu {result['calibration_rows']} giao dịch Calibration. "
-        f"Sai số tuyệt đối lớn nhất khi cộng các đóng góp và giá trị nền là "
+        "# Day 17 · LightGBM contributions\n\n"
+        f"Checked {result['calibration_rows']} Calibration rows. "
+        f"Maximum error after summing contributions and bias was "
         f"{result['max_margin_error']:.12g}.\n\n"
-        f"Đã kiểm tra {result['verified_positive_reasons']} đóng góp dương trên "
-        f"{result['api_rows']} phản hồi API. Thứ tự lý do và các quyết định M4 đều khớp.\n"
+        f"Checked {result['verified_positive_reasons']} positive contributions in "
+        f"{result['api_rows']} responses. Reason order and M4 actions matched.\n"
     )
     report_dir.mkdir(parents=True, exist_ok=True)
     (report_dir / "reasons.json").write_text(

@@ -6,7 +6,6 @@ from pathlib import Path
 from threading import Lock
 from time import perf_counter_ns
 
-import lightgbm as lgb
 import numpy as np
 
 from app.decision_engine import decide_three, expected_costs
@@ -100,5 +99,7 @@ def load_scorer(directory: Path) -> Scorer:
         or platt["calibrator"]["method"] != "platt"
     ):
         raise ValueError("Calibrator is not the frozen Platt model for this classifier")
+    import lightgbm as lgb
+
     model = lgb.Booster(model_file=str(directory / "lightgbm.txt"))
     return Scorer(model, encoder, platt["calibrator"], load_config(directory / "config.yaml"))

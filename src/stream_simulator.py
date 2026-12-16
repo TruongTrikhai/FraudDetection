@@ -99,12 +99,12 @@ def replay(data_dir, directory, folder, limit=None, batch_size=BATCH, rate=0.0):
             json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n"
         )
         (folder / "README.md").write_text(
-            "# Ngày 21 · Phát lại giao dịch\n\n"
-            f"API nhận {len(stream)} giao dịch qua {requests} yêu cầu. "
-            f"Đối chiếu đủ {counts['APPROVE']} duyệt, {counts['STEP_UP']} xác thực và "
-            f"{counts['BLOCK']} chặn. Có {len(explanations)} giải thích SHAP. "
-            "Không dùng nhãn hoặc tính lại điểm Test.\n\n"
-            "[Số liệu tổng hợp](summary.json)\n",
+            "# Day 21 · Transaction replay\n\n"
+            f"The API received {len(stream)} transactions in {requests} requests. "
+            f"Matched {counts['APPROVE']} approvals, {counts['STEP_UP']} step-ups and "
+            f"{counts['BLOCK']} blocks. Verified {len(explanations)} SHAP explanations. "
+            "Replay used no labels and did not rescore Test.\n\n"
+            "[Summary](summary.json)\n",
             encoding="utf-8",
             newline="\n",
         )

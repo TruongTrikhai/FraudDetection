@@ -20,8 +20,8 @@ def test_positive_only_ranking_excludes_bias_and_preserves_signed_remainder():
     assert [r.feature for r in result.reasons] == ["TransactionAmt", "id_30", "V2"]
     assert [r.code for r in result.reasons] == ["TransactionAmt", "ANONYMOUS", "ANONYMOUS"]
     assert [r.contribution for r in result.reasons] == [1, 0.75, 0.5]
-    assert result.reasons[0].label == "Số tiền giao dịch"
-    assert all("ẩn danh" in reason.label for reason in result.reasons[1:])
+    assert result.reasons[0].label == "Transaction amount"
+    assert all("Anonymous feature" in reason.label for reason in result.reasons[1:])
     assert result.base_value == 12
     assert result.other_contribution == -9.5
     assert result.raw_score == 4.75
@@ -54,9 +54,9 @@ def test_all_engineered_features_have_labels_but_are_not_model_inputs():
     result = summarize(names, np.array([3, 2, 1, -4]), 2.0)
     assert [r.code for r in result.reasons] == list(names)
     assert [r.label for r in result.reasons] == [
-        "Số giao dịch của cùng UID trong 1 giờ qua",
-        "Tỷ lệ số tiền hiện tại so với số tiền lớn nhất của cùng thiết bị trong 7 ngày qua",
-        "Số tiền trung bình của cùng nhóm sản phẩm từ đầu lịch sử",
+        "Transaction count for this UID in the past hour",
+        "Current amount divided by the maximum amount for this device in the past 7 days",
+        "Average amount for this product group across all prior events",
     ]
 
 

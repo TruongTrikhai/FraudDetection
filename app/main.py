@@ -1,5 +1,6 @@
 """Run locally with uvicorn app.main:app --host 127.0.0.1 --port 8000."""
 
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 from time import perf_counter_ns
@@ -7,7 +8,6 @@ from time import perf_counter_ns
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from lightgbm.basic import LightGBMError
 from redis.exceptions import RedisError, ResponseError
 
 from app.decision_log import DecisionLog, LogUnavailable, log_record
@@ -17,7 +17,7 @@ from app.scoring import ROOT, artifact_dir, load_scorer
 
 
 class ScoreResponse(JSONResponse):
-    """Windows PowerShell 5.1 needs an explicit charset for Vietnamese reason labels."""
+    """State the encoding explicitly for older HTTP clients."""
 
     def __init__(self, content, status_code: int = 200, **kwargs):
         super().__init__(content, status_code=status_code, **kwargs)
@@ -29,8 +29,21 @@ def create_app(
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(api: FastAPI):
-        api.state.scorer = load_scorer(directory or artifact_dir())
-        history = store if store is not None else FeatureStore()
+        api.state.scoring_errors = (ValueError, ArithmeticError)
+        if demo:
+            from app.demo import DemoScorer
+
+            api.state.scorer = DemoScorer()
+        else:
+            from lightgbm.basic import LightGBMError
+
+            api.state.scoring_errors += (LightGBMError,)
+            api.state.scorer = load_scorer(directory or artifact_dir())
+        history = (
+            store
+            if store is not None
+            else FeatureStore(namespace="fraud:demo" if demo else "fraud:v1")
+        )
         try:
             history.client.ping()
             api.state.store = history
@@ -41,7 +54,9 @@ def create_app(
             if store is None:
                 history.client.close()
 
-    api = FastAPI(title="Fraud Detection · M4", version="1.2", lifespan=lifespan)
+    demo = os.getenv("FRAUD_DEMO") == "1"
+    name = "Synthetic demo" if demo else "M4"
+    api = FastAPI(title=f"Fraud Detection · {name}", version="1.2", lifespan=lifespan)
 
     @api.exception_handler(LogUnavailable)
     async def log_unavailable(request: Request, exc: LogUnavailable):
@@ -64,11 +79,14 @@ def create_app(
             request.app.state.store.client.ping()
         except RedisError as exc:
             raise HTTPException(503, "REDIS_UNAVAILABLE") from exc
-        return {"status": "ok", "policy": "M4", "redis": "ok"}
+        result = {"status": "ok", "policy": "M4", "redis": "ok"}
+        if demo:
+            result["mode"] = "synthetic"
+        return result
 
     @api.post("/score", response_model=Decision, response_class=ScoreResponse)
     def score(transaction: Transaction, request: Request) -> Decision:
-        """Score one transaction and explain the largest positive contributions before Platt."""
+        """Score one transaction and explain the largest positive raw feature contributions."""
         # Pydantic enforces hard input rules before any Redis operation.
         raw = transaction.model_dump(exclude_none=True)
         state = request.app.state
@@ -79,7 +97,7 @@ def create_app(
             timings["feature_store_ms"] = (perf_counter_ns() - start) / 1e6
             try:
                 decision = state.scorer.score(raw, history, timings=timings)
-            except (LightGBMError, ValueError, ArithmeticError) as exc:
+            except state.scoring_errors as exc:
                 # The Lua write has committed. Never retry or fabricate an approval.
                 raise HTTPException(503, "SCORING_FAILED_AFTER_RECORDING") from exc
             record.update(log_record(raw, decision, timings))

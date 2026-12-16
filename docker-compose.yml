@@ -1,5 +1,9 @@
 name: fraud-detection
 
+x-demo: &demo
+  image: ${COMPOSE_PROJECT_NAME:-fraud-detection}-demo:local
+  pull_policy: never
+
 services:
   redis:
     image: redis:7.4-alpine
@@ -14,5 +18,49 @@ services:
       timeout: 2s
       retries: 10
 
+  api:
+    <<: *demo
+    build: .
+    command: ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+    environment:
+      FRAUD_REDIS_HOST: redis
+      POLARS_MAX_THREADS: "2"
+    ports:
+      - "127.0.0.1:${FRAUD_API_PORT:-8000}:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 4s
+      timeout: 5s
+      retries: 15
+
+  simulator:
+    <<: *demo
+    command: ["python", "-m", "app.demo", "simulate"]
+    depends_on:
+      api:
+        condition: service_healthy
+    volumes:
+      - replay:/workspace/run
+
+  dashboard:
+    <<: *demo
+    command: ["python", "-m", "app.demo", "dashboard"]
+    ports:
+      - "127.0.0.1:${FRAUD_DASHBOARD_PORT:-8502}:7860"
+    depends_on:
+      simulator:
+        condition: service_started
+    volumes:
+      - replay:/workspace/run:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:7860/_stcore/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
 volumes:
   redis-data:
+  replay:

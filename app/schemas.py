@@ -110,15 +110,16 @@ class Reason(BaseModel):
 
 
 class Explanation(BaseModel):
-    """Đóng góp trên thang log-odds của LightGBM trước hiệu chỉnh Platt."""
+    """Contributions to the raw log-odds before probability calibration."""
 
     raw_score: float = Field(allow_inf_nan=False)
     base_value: float = Field(allow_inf_nan=False)
     other_contribution: float = Field(
-        allow_inf_nan=False, description="Tổng có dấu của các cột ngoài danh sách lý do."
+        allow_inf_nan=False, description="Signed sum of contributions outside the top reasons."
     )
     reasons: list[Reason] = Field(
-        max_length=3, description="Tối đa ba cột làm tăng điểm thô, theo thứ tự đóng góp giảm dần."
+        max_length=3,
+        description="Up to three features that increased the raw score, largest first.",
     )
 
 

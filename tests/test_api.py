@@ -164,7 +164,7 @@ def test_calibrate_and_decide_m4(api, scorer, probability, action):
         {
             "code": "TransactionAmt",
             "feature": "TransactionAmt",
-            "label": "Số tiền giao dịch",
+            "label": "Transaction amount",
             "contribution": 0.5,
         }
     ]

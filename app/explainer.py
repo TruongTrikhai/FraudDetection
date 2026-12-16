@@ -10,61 +10,65 @@ from fraud_detection.features_offline import ENTITIES, WINDOWS
 
 RAW_TOLERANCE = 1e-9
 PERIODS = {
-    "1h": "trong 1 giờ qua",
-    "6h": "trong 6 giờ qua",
-    "24h": "trong 24 giờ qua",
-    "7d": "trong 7 ngày qua",
-    "30d": "trong 30 ngày qua",
-    "all": "từ đầu lịch sử",
+    "1h": "in the past hour",
+    "6h": "in the past 6 hours",
+    "24h": "in the past 24 hours",
+    "7d": "in the past 7 days",
+    "30d": "in the past 30 days",
+    "all": "across all prior events",
 }
 
 
 def _behavior_labels() -> dict[str, str]:
-    """Name the engineered features without inferring a high/low value from a SHAP sign."""
+    """Describe features without interpreting the sign as a high or low value."""
     labels = {}
     for _, prefix, gap in ENTITIES:
-        entity = "UID" if prefix == "uid" else "thiết bị"
-        labels[gap] = f"Thời gian từ giao dịch trước của cùng {entity}"
-        labels[f"is_missing_{prefix}"] = f"Tình trạng thiếu thông tin {entity}"
-        labels[f"is_new_{prefix}"] = f"Trạng thái xuất hiện lần đầu của {entity}"
+        entity = "UID" if prefix == "uid" else "device"
+        labels[gap] = f"Time since the last transaction for this {entity}"
+        labels[f"is_missing_{prefix}"] = f"Missing {entity} indicator"
+        labels[f"is_new_{prefix}"] = f"First appearance of this {entity}"
         for window in WINDOWS:
-            context = f"của cùng {entity} {PERIODS[window]}"
-            labels[f"{prefix}_txn_count_{window}"] = f"Số giao dịch {context}"
-            labels[f"{prefix}_amt_sum_{window}"] = f"Tổng số tiền giao dịch {context}"
+            context = f"for this {entity} {PERIODS[window]}"
+            labels[f"{prefix}_txn_count_{window}"] = f"Transaction count {context}"
+            labels[f"{prefix}_amt_sum_{window}"] = f"Total amount {context}"
         for window in AMOUNT_WINDOWS:
-            for stat, word in (("mean", "trung bình"), ("max", "lớn nhất")):
-                basis = f"{word} của cùng {entity} {PERIODS[window]}"
-                labels[f"{prefix}_{stat}_amt_{window}"] = f"Số tiền {basis}"
+            for stat, word in (("mean", "average"), ("max", "maximum")):
+                basis = f"{word} amount for this {entity} {PERIODS[window]}"
+                labels[f"{prefix}_{stat}_amt_{window}"] = basis[0].upper() + basis[1:]
                 labels[f"{prefix}_amt_over_{stat}_{window}"] = (
-                    f"Tỷ lệ số tiền hiện tại so với số tiền {basis}"
+                    f"Current amount divided by the {basis}"
                 )
     for window in PRODUCT_WINDOWS:
-        context = f"của cùng nhóm sản phẩm {PERIODS[window]}"
-        labels[f"product_txn_count_{window}"] = f"Số giao dịch {context}"
-        labels[f"product_mean_amt_{window}"] = f"Số tiền trung bình {context}"
+        context = f"for this product group {PERIODS[window]}"
+        labels[f"product_txn_count_{window}"] = f"Transaction count {context}"
+        labels[f"product_mean_amt_{window}"] = f"Average amount {context}"
         labels[f"product_amt_over_mean_{window}"] = (
-            f"Tỷ lệ số tiền hiện tại so với mức trung bình {context}"
+            f"Current amount divided by the average {context}"
         )
     return labels
 
 
 LABELS = {
-    "TransactionAmt": "Số tiền giao dịch",
-    "TransactionDT": "Thời điểm giao dịch",
-    "ProductCD": "Nhóm sản phẩm",
-    "P_emaildomain": "Tên miền email của người thanh toán",
-    "R_emaildomain": "Tên miền email của người nhận",
-    "DeviceType": "Loại thiết bị",
-    "DeviceInfo": "Thông tin thiết bị",
+    "TransactionAmt": "Transaction amount",
+    "TransactionDT": "Transaction time",
+    "ProductCD": "Product group",
+    "P_emaildomain": "Payer email domain",
+    "R_emaildomain": "Recipient email domain",
+    "DeviceType": "Device type",
+    "DeviceInfo": "Device information",
     **_behavior_labels(),
 }
+
+
+def feature_label(name: str) -> str:
+    return LABELS.get(name, f"Anonymous feature {name}")
 
 
 def _reason(name: str, value: float) -> Reason:
     return Reason(
         feature=name,
         code=name if name in LABELS else "ANONYMOUS",
-        label=LABELS.get(name, f"Đặc trưng ẩn danh {name}"),
+        label=feature_label(name),
         contribution=value,
     )
 
