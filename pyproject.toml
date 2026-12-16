@@ -1,6 +1,6 @@
 [project]
 name = "fraud-detection-cost-sensitive"
-version = "0.1.0"
+version = "1.0.0"
 description = "Cost-sensitive fraud detection on IEEE-CIS transactions"
 requires-python = ">=3.11"
 dependencies = [

@@ -29,7 +29,7 @@ The [Compose file](../../docker-compose.yml) binds host ports to loopback. Set `
 
 The [generator](../../app/demo.py) produces 480 synthetic payments, with 80 recurring keys in a single hour. A fixed intercept of −6.1 and example weights for product group, amount and device produce an illustrative risk. The [decision engine](../../app/decision_engine.py) uses the research cost assumptions. This setup tests the application and arithmetic. It provides no estimate of fraud accuracy.
 
-The local run produced **231 approvals, 193 step-ups and 56 blocks**. Redis matched the expected prior-hour count on every event. Chrome checks covered all four tabs, playback, and 390 px and desktop layouts. The private viewer on port 8501 still reads the [Day 21 recording](../day-21/summary.json) with its real model contributions. We kept the frozen Test decisions unchanged.
+A fresh local clone of `dd76385` on Docker Desktop used a new project name, separate volumes and alternate ports. It had no virtual environment or private inputs. The API, Redis and dashboard passed their health checks and the simulator exited successfully. The local run produced **231 approvals, 193 step-ups and 56 blocks**. Redis matched the expected prior-hour count on every event. Chrome checks covered all four tabs, playback, and 390 px and desktop layouts. The private viewer on port 8501 still reads the [Day 21 recording](../day-21/summary.json) with its real model contributions. We kept the frozen Test decisions unchanged.
 
 ## Public version
 

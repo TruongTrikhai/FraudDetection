@@ -186,9 +186,9 @@ def test_published_cost_and_difference_intervals_match_locked_aggregates():
     rendered = report(data)
     assert day13.PUBLIC.with_name("results.md").read_text(encoding="utf-8") == rendered
 
-    def amounts(markdown):
+    def amounts(markdown, header):
         rows = {}
-        table = markdown.split("| B2 trừ chi phí |", 1)[1].split("\n\n", 1)[0]
+        table = markdown.split(header, 1)[1].split("\n\n", 1)[0]
         for line in table.splitlines():
             cells = [value.strip(" *+[]") for value in line.split("|")]
             if len(cells) == 8 and cells[1] in SCORES:
@@ -197,7 +197,24 @@ def test_published_cost_and_difference_intervals_match_locked_aggregates():
         assert rows.keys() == SCORES.keys()
         return rows
 
-    published = amounts(Path("README.md").read_text(encoding="utf-8"))
-    assert published == amounts(rendered)
-    assert published["B2"][2:] == ["0,00", "0,00 đến 0,00"]
+    published = amounts(Path("README.md").read_text(encoding="utf-8"), "| B2 minus cost |")
+    original = amounts(rendered, "| B2 trừ chi phí |")
+    for code, row in original.items():
+        english = [
+            value.translate(str.maketrans(".,−", ",.-")).replace(" đến ", " to ") for value in row
+        ]
+        assert published[code] == english
+        policy = data["policies"][code]
+        interval = policy["interval"]
+        assert published[code][:2] == [
+            f"{policy['total']:,.2f}",
+            f"{interval['low']:,.2f} to {interval['high']:,.2f}",
+        ]
+        if code != "B2":
+            delta = data["comparisons"]["B2-" + code]
+            assert published[code][2:] == [
+                f"{delta['savings']:,.2f}",
+                f"{delta['low']:,.2f} to {delta['high']:,.2f}",
+            ]
+    assert published["B2"][2:] == ["0.00", "0.00 to 0.00"]
     assert published["B2"][1] != published["B2"][3]
