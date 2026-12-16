@@ -6,18 +6,20 @@ Dự án phát hiện gian lận trên giao dịch IEEE-CIS. Mục tiêu là gi�
 
 ## Kết quả
 
-Kaggle phiên 21 đã chấm một lần trên **118.108 giao dịch Test**, gồm 4.064 ca gian lận (3,44%). Mọi chính sách dùng cùng giao dịch và cùng chi phí sai sót. B2 là mốc LightGBM dùng ngưỡng tối ưu trên Calibration. Số dương ở hai cột cuối nghĩa là chi phí thấp hơn B2.
+Kaggle phiên 21 đã chấm một lần trên **118.108 giao dịch Test**, gồm 4.064 ca gian lận (3,44%). Mọi chính sách dùng cùng giao dịch và cùng chi phí sai sót. B2 là LightGBM dùng ngưỡng tối ưu trên Calibration. Các số tiền trong bảng tính bằng USD. Chênh lệch dương nghĩa là tiết kiệm so với B2.
 
-| Mã | Cấu hình | Chi phí (USD) | B2 trừ chi phí (USD) | Khoảng bootstrap 95% của chênh lệch (USD) |
-| --- | --- | ---: | ---: | ---: |
-| B0 | XGBoost, ngưỡng 0,5 | 465.255,10 | −27.498,08 | −59.123,05 đến 1.725,54 |
-| B1 | LightGBM, ngưỡng 0,5 | 475.688,57 | −37.931,55 | −72.270,65 đến −6.586,87 |
-| B2 | LightGBM, ngưỡng 0,12451 | 437.757,02 | 0,00 | Mốc |
-| M0 | LightGBM tinh chỉnh, ngưỡng 0,5 | 480.400,32 | −42.643,30 | −100.519,75 đến −12.576,48 |
-| M1 | M0, ngưỡng 0,09126 | 445.153,38 | −7.396,36 | −21.733,17 đến 8.399,44 |
-| M2 | Platt, ngưỡng 0,16270 | 417.674,28 | +20.082,74 | 5.302,60 đến 34.065,00 |
-| M3 | Platt, ngưỡng theo số tiền | 416.961,20 | +20.795,82 | 9.362,66 đến 32.105,32 |
-| M4 | Platt, thêm xác thực mô phỏng | **275.120,21** | **+162.636,81** | **142.526,60 đến 183.373,93** |
+| Mã | Cấu hình | Chi phí | Khoảng 95% của chi phí | B2 trừ chi phí | Khoảng 95% của chênh lệch |
+| --- | --- | ---: | ---: | ---: | ---: |
+| B0 | XGBoost, ngưỡng 0,5 | 465.255,10 | 414.364,21 đến 519.333,42 | −27.498,08 | −59.123,05 đến 1.725,54 |
+| B1 | LightGBM, ngưỡng 0,5 | 475.688,57 | 422.959,13 đến 530.741,13 | −37.931,55 | −72.270,65 đến −6.586,87 |
+| B2 | LightGBM, ngưỡng 0,12451 | 437.757,02 | 403.221,76 đến 473.182,66 | 0,00 | 0,00 đến 0,00 |
+| M0 | LightGBM tinh chỉnh, ngưỡng 0,5 | 480.400,32 | 430.966,01 đến 532.276,44 | −42.643,30 | −73.795,11 đến −12.576,48 |
+| M1 | M0, ngưỡng 0,09126 | 445.153,38 | 412.669,55 đến 479.500,89 | −7.396,36 | −21.733,17 đến 8.399,44 |
+| M2 | Platt, ngưỡng 0,16270 | 417.674,28 | 380.951,05 đến 457.087,45 | +20.082,74 | 5.302,60 đến 34.065,00 |
+| M3 | Platt, ngưỡng theo số tiền | 416.961,20 | 382.972,87 đến 452.780,16 | +20.795,82 | 9.362,66 đến 32.105,32 |
+| M4 | Platt, thêm xác thực mô phỏng | **275.120,21** | 254.949,96 đến 296.114,28 | **+162.636,81** | **142.526,60 đến 183.373,93** |
+
+**Cách đọc dòng B2.** Chi phí B2 thay đổi giữa 5.000 mẫu bootstrap theo khối 24 giờ, với khoảng 95% từ 403.221,76 đến 473.182,66 USD. Cột cuối lấy chênh lệch trên cùng các khối cho mỗi cặp. B2 trừ chính nó luôn bằng 0, nên cả hai đầu khoảng đều bằng 0.
 
 **Nếu chỉ duyệt hoặc chặn**, M3 có chi phí thấp nhất, giảm 4,75% so với B2. M3 chặn nhầm ít hơn 1.114 giao dịch và bỏ lọt thêm 149 ca gian lận. So riêng M3 với M2, chi phí giảm 713,08 USD nhưng khoảng 95% từ −9.787,41 đến 13.029,69 USD chứa 0.
 
@@ -50,6 +52,7 @@ Kaggle phiên 21 đã chấm một lần trên **118.108 giao dịch Test**, g�
 | Ngày 17 | [Giải thích điểm rủi ro](reports/day-17/README.md) | Đối chiếu tổng đóng góp trên 59.054 giao dịch Calibration. Cả 768 lý do trong 256 phản hồi API khớp thứ tự và giá trị |
 | Ngày 18 | [Độ trễ API và nhật ký quyết định](reports/day-18/README.md) | Đo 10.000 yêu cầu sau khởi động. Với 4 người dùng đồng thời, p95 là 26,75 ms và thông lượng đạt 184,31 yêu cầu/giây trên máy thử |
 | Ngày 19 | [Theo dõi phân phối đầu vào](reports/day-19/README.md) | 25 trong 431 cột có PSI > 0,2 ít nhất một lần. Năm cột vượt ngưỡng trong cả ba khoảng của Calibration |
+| Ngày 20 | [Giám sát với nhãn trễ 30 ngày](reports/day-20/README.md) | PR-AUC giảm giữa hai tuần đủ nhãn. Chưa xác định được thời điểm hiệu chỉnh xác suất bắt đầu suy giảm |
 
 Mỗi ngày có một báo cáo tại `reports/day-XX/README.md`. Mỗi phần được cập nhật ngay khi hoàn thành, kèm tệp đã tạo, cách kiểm tra, kết quả và việc còn chờ.
 
@@ -154,6 +157,12 @@ Chạy `uv run --locked --group benchmark make reproduce-day18` để đo lại.
 Chạy `make reproduce-day19` rồi mở `artifacts/day-19/drift.html` trong trình duyệt. [Báo cáo HTML ngoại tuyến](reports/day-19/drift.html) và [bảng chỉ số JSON](reports/day-19/drift.json) dùng cùng 413.378 giao dịch Train để đối chiếu với từng tuần Calibration. Evidently chạy trong môi trường riêng. Hai tuần đủ có 21 và 12 cột cảnh báo. Khoảng cuối chưa đủ tuần có 6 cột cảnh báo.
 
 Các cột `id_13`, `id_31`, `M1`, `M2` và `M3` có PSI > 0,2 trong cả ba khoảng. [README Ngày 19](reports/day-19/README.md) trình bày cách tính, tỷ lệ thiếu và giới hạn diễn giải khi chưa có nhãn.
+
+### Khi nhãn đến sau 30 ngày
+
+Chạy `make reproduce-day20` để theo dõi điểm LightGBM thô đã lưu trên Calibration. Chỉ tính chỉ số cho giao dịch đủ 30 ngày tuổi tại thời điểm quan sát giả lập. Khi kết thúc Calibration, cả 59.054 giao dịch đều đang chờ nhãn. Sau khi nhận đủ nhãn cho hai tuần đầu, PR-AUC giảm từ 0,7007 xuống 0,5921. Khoảng bootstrap 95% của thay đổi ECE10 từ −0,004169 đến +0,003126 chứa 0.
+
+[Biểu đồ hiệu năng](reports/day-20/performance.png) · [Cách mô phỏng và giới hạn](reports/day-20/README.md) · [Chỉ số theo ngày và tuần](reports/day-20/metrics.json)
 
 ## Cấu trúc dự án
 

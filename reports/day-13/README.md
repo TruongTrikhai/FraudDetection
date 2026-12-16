@@ -29,6 +29,8 @@ M2 giữ ngưỡng học từ 23.621 dòng đầu của Calibration với Platt 
 
 Mỗi lần bootstrap lấy cùng khối thời gian cho hai chính sách. Dùng 5.000 lần lấy mẫu, khối 24 giờ, seed 42, khoảng phân vị 95% và quy đổi về số giao dịch gốc. Khối cuối có thể thiếu giờ. Khoảng chỉ phản ánh biến động giữa các khối, chưa tính bất định khi huấn luyện hoặc thay giả định xác thực.
 
+**Đối chiếu Ngày 20.** Chi phí B2 là 437.757,02 USD với khoảng 95% từ 403.221,76 đến 473.182,66 USD. Khi so cùng chính sách trên cùng mẫu, B2 trừ B2 luôn bằng 0. Bảng [kết quả](results.md) hiển thị rõ hai khoảng riêng. Đã sửa cận dưới B2 trừ M0 trong README chính thành −73.795,11 USD theo [số liệu gốc](metrics.json). Mọi thay đổi đều dùng số liệu tổng hợp có sẵn.
+
 ## Phần 2 · Thực hiện trên Kaggle
 
 [Chương trình đánh giá](../../app/day13.py) kiểm tra tệp cấu hình và mã băm của ba tệp mô hình. Bộ mã hóa tạo từ 413.378 giao dịch Train khớp mã băm phiên 14. B0 được học mới bằng CUDA trên Tesla T4. Kiểm tra cả 59.054 dòng Calibration trước khi mở Test. Điểm của hai LightGBM khớp phiên 14 sau khi làm tròn đến chín chữ số thập phân để kiểm tra. Khi ra quyết định vẫn dùng đủ độ chính xác.
@@ -87,6 +89,6 @@ Sau khi công bố, lệnh Make dựng lại báo cáo và biểu đồ trong `a
 uv run --locked python -X utf8 -m app.day13 --verify-only --report-dir artifacts/kaggle/output-v21
 ```
 
-[Kiểm thử](../../tests/test_day13.py) mô phỏng lỗi gián đoạn, yêu cầu chấm lần hai, thay đổi nhãn và sửa tệp. Sau khi tải Output, đã kiểm tra SHA-256 của các tệp, tổng chi phí thành phần, số lượng hành động và chênh lệch từng cặp. Báo cáo Markdown dựng lại trên máy khớp từng byte với bản Kaggle.
+[Kiểm thử](../../tests/test_day13.py) mô phỏng lỗi gián đoạn, yêu cầu chấm lần hai, thay đổi nhãn và sửa tệp. Sau khi tải Output, đã kiểm tra SHA-256 của các tệp, tổng chi phí thành phần, số lượng hành động và chênh lệch từng cặp. Bản Markdown ban đầu khớp từng byte với bản Kaggle. Từ Ngày 20, kiểm thử đối chiếu cả tám dòng trong README với bảng được dựng từ các thống kê đã khóa.
 
 Nguồn chạy phiên 21 gồm commit gốc `1e55f4ccc931ce62ac9dda2ee525ad55cd4e4713` và bản thay đổi sáu tệp có SHA-256 `d5e8af7a86b0220b6c4e804b71c74669d36800a6759e004d738296f3b663b090`. Mã băm này được kiểm tra trước khi chạy. [Hướng dẫn notebook](../../notebooks/README.md) mô tả cách tách lần đánh giá khỏi việc dựng lại báo cáo.

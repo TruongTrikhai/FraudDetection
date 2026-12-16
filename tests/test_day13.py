@@ -1,6 +1,7 @@
 """Synthetic holdout and replay checks. Never read private competition files."""
 
 import json
+from pathlib import Path
 from unittest.mock import Mock
 
 import numpy as np
@@ -178,3 +179,25 @@ def test_protocol_hashes_and_no_private_inputs():
         assert data["step_up"] == load_config()["step_up"]
         for k, t in THRESHOLDS.items():
             assert data["policies"][k]["threshold"] == t
+
+
+def test_published_cost_and_difference_intervals_match_locked_aggregates():
+    data = json.loads(day13.PUBLIC.read_text(encoding="utf-8"))
+    rendered = report(data)
+    assert day13.PUBLIC.with_name("results.md").read_text(encoding="utf-8") == rendered
+
+    def amounts(markdown):
+        rows = {}
+        table = markdown.split("| B2 trừ chi phí |", 1)[1].split("\n\n", 1)[0]
+        for line in table.splitlines():
+            cells = [value.strip(" *+[]") for value in line.split("|")]
+            if len(cells) == 8 and cells[1] in SCORES:
+                assert cells[1] not in rows
+                rows[cells[1]] = cells[3:7]
+        assert rows.keys() == SCORES.keys()
+        return rows
+
+    published = amounts(Path("README.md").read_text(encoding="utf-8"))
+    assert published == amounts(rendered)
+    assert published["B2"][2:] == ["0,00", "0,00 đến 0,00"]
+    assert published["B2"][1] != published["B2"][3]

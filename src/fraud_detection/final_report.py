@@ -118,15 +118,21 @@ def report(summary):
         "",
         "## Chi phí và chênh lệch theo cặp",
         "",
-        "Số dương ở cột B2 trừ chi phí nghĩa là tiết kiệm so với B2. Đơn vị USD.",
+        "Đơn vị USD. Khoảng 95% của chi phí phản ánh biến động của từng chính sách. "
+        "Chênh lệch dương nghĩa là tiết kiệm so với B2. "
+        "Trên cùng các khối bootstrap, B2 trừ chính nó luôn bằng 0.",
         "",
-        "| Mã | Chính sách | Chi phí | Khoảng 95% | B2 trừ chi phí | Khoảng 95% của chênh lệch |",
+        "| Mã | Chính sách | Chi phí | Khoảng 95% của chi phí | B2 trừ chi phí "
+        "| Khoảng 95% của chênh lệch |",
         "| --- | --- | ---: | ---: | ---: | ---: |",
     ]
     for name, label in LABELS.items():
         item = policies[name]
-        diff = pairs.get(f"B2-{name}")
-        delta = f"{number(diff['savings'])} | {interval(diff)}" if diff else "0,00 | Mốc"
+        if name == "B2":
+            delta = "0,00 | [0,00 đến 0,00]"
+        else:
+            diff = pairs[f"B2-{name}"]
+            delta = f"{number(diff['savings'])} | {interval(diff)}"
         lines.append(
             f"| {name} | {label} | {number(item['total'])} "
             f"| {interval(item['interval'])} | {delta} |"
