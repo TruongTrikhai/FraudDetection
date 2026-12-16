@@ -1,0 +1,55 @@
+/* Local styles for the replay console. */
+:root { --ink:#142e46; --muted:#536c80; --line:#dbe5eb; --teal:#007a73; }
+.stApp {background:#f4f7fa}
+[data-testid="stMainBlockContainer"] {padding:1.4rem 3.2vw 3rem;max-width:1500px}
+[data-testid="stHeader"] {background:transparent;height:0}
+[data-testid="stToolbar"] {visibility:hidden}
+[data-testid="stVerticalBlock"] {gap:.85rem}
+[data-testid="stVerticalBlockBorderWrapper"] {background:white}
+[data-testid="stVerticalBlock"][style*="border:"] {background:white}
+[data-testid="stTabs"] [role=tablist] {gap:2rem;overflow-x:auto}
+[data-testid="stTabs"] [role=tab] p {font-size:15px;font-weight:600}
+[data-testid="stButton"] button {border-radius:8px;min-height:2.55rem;font-weight:600}
+[data-testid="stButton"] button[kind="primary"] {background:#006d69;border-color:#006d69}
+.shell,.cards,.shell-title,.card-top,.pairs,.rowline,.pill,.signal,.kicker {display:flex;align-items:center}
+.shell,.card-top,.pairs,.rowline {justify-content:space-between;gap:12px}
+.shell {padding-bottom:5px}.shell-title {gap:15px}
+.logo {background:#10324e; padding:11px; border-radius:14px; line-height:1;display:grid;place-items:center}
+.logo:after {content:"";width:24px;height:24px;background:linear-gradient(#76dfd0,#76dfd0) left bottom/6px 45%,linear-gradient(white,white) center bottom/6px 75%,linear-gradient(#76dfd0,#76dfd0) right bottom/6px 100%;background-repeat:no-repeat}
+.kicker {font-size:11px;line-height:16px;color:#08726c;letter-spacing:1.6px;font-weight:750;gap:9px}
+.page-title {font-weight:740;font-size:clamp(23px,2.1vw,32px);letter-spacing:-.8px;color:var(--ink);line-height:1.25}
+.signal,.pill {border-radius:50px;display:inline-flex;gap:6px;white-space:nowrap;font-weight:650}
+.signal {font-size:13px;padding:7px 13px;background:#e1f1ee;color:#006b5d}
+.signal:before,.dot {content:"";background:currentColor;border-radius:50%;display:inline-block;width:8px;height:8px}
+.pill {padding:4px 10px;font-size:12px}
+.APPROVE {color:#066b59;background:#def4ec}.BLOCK {color:#b02f43;background:#ffeaed}.STEP_UP {color:#915512;background:#fff0d5}
+.cards {gap:14px;align-items:stretch}
+.stat,.panel {border:1px solid var(--line);border-radius:14px;background:white;box-shadow:0 2px 4px #12365004}
+.stat {padding:16px 19px 14px;flex:1;min-width:0}
+.card-top {font-weight:630;color:#456077;font-size:14px}
+.stat-value {color:var(--ink);font-size:clamp(24px,2.1vw,32px);font-weight:720;letter-spacing:-.8px;line-height:1.36;font-variant-numeric:tabular-nums}
+.stat-foot,.muted,.rowline {font-size:13px;color:var(--muted)}
+.track {height:5px;border-radius:9px;background:#edf1f5;margin:8px 0 1px;overflow:hidden}
+.track>span {display:block;height:100%;border-radius:9px}
+.section {font-size:18px;font-weight:690;color:var(--ink);letter-spacing:-.35px;line-height:1.35}
+.panel {padding:18px 20px}.panel .section {margin-bottom:3px}
+.pairs {margin:13px 0}.pairs>div {flex:1;min-width:0}
+.pairs b {font-size:21px;letter-spacing:-.5px;color:var(--ink)}
+.rowline {padding:8px 0;border-bottom:1px solid #edf2f5}.rowline strong {color:var(--ink)}
+.reason {padding-top:14px}.reason .rowline {padding:0;border:0}.reason .track {height:7px}
+.note {color:#465f71;font-size:13px;line-height:1.55;margin-top:15px}
+.feed {overflow:auto}.feed table {border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.feed th,.feed td {border:0!important;padding:9px 12px;text-align:right}
+.feed th {font-size:12px;color:#526b7d;background:#f4f7fb;font-weight:640}
+.feed td {border-bottom:1px solid #edf2f5!important;color:#223f57}
+.feed td:first-child,.feed th:first-child {text-align:left;font-weight:640}
+.feed tr:hover td {background:#f4faf9}.feed td:last-child {padding-right:10px}
+@media(max-width:800px){
+  .cards {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .stat {padding:11px}.card-top,.stat-foot,.muted {font-size:12px}
+  .shell {align-items:flex-start;flex-direction:column;gap:9px}.logo{display:none}
+  [data-testid="stMainBlockContainer"] {padding:1rem .8rem 3rem}
+  [data-testid="stTabs"] [role=tablist] {gap:1rem}
+  [data-testid="stTabs"] [role=tab] p {font-size:13px}
+  .panel {padding:13px}.stat-value{font-size:23px}
+}

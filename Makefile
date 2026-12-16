@@ -9,13 +9,21 @@ DAY09_DIR ?= artifacts/day-09-gpu
 BATCHES ?= 2
 BASELINE_DIR ?=
 
-.PHONY: reproduce reproduce-day20 reproduce-day19 reproduce-day18 reproduce-day17 reproduce-day16 reproduce-day15 reproduce-day14 reproduce-day12 reproduce-day11 reproduce-day10 reproduce-day09 reproduce-day08 reproduce-day07 reproduce-day06 reproduce-day05 reproduce-day04 reproduce-day03 reproduce-day02
+.PHONY: reproduce reproduce-day21 dashboard reproduce-day20 reproduce-day19 reproduce-day18 reproduce-day17 reproduce-day16 reproduce-day15 reproduce-day14 reproduce-day12 reproduce-day11 reproduce-day10 reproduce-day09 reproduce-day08 reproduce-day07 reproduce-day06 reproduce-day05 reproduce-day04 reproduce-day03 reproduce-day02
 reproduce-day12 reproduce-day11 reproduce-day10: export PYOPENCL_NO_CACHE = 1
 reproduce reproduce-day12 reproduce-day11 reproduce-day10: export MPLBACKEND = Agg
 # After publication the default is aggregate replay. The original Kaggle run
 # explicitly requested finalization and the runner rejects subsequent attempts.
 reproduce:
 	"$(PYTHON)" -X utf8 -u -m app.day13 --frozen-dir "$(FROZEN_DIR)" --data-dir "$(DATA_DIR)" --input-dir "$(INPUT_DIR)" --report-dir "$(REPORT_DIR)" $(if $(filter 1,$(FINALIZE)),--finalize)
+
+reproduce-day21: REPORT_DIR = artifacts/day-21
+reproduce-day21:
+	uv run --locked python -X utf8 -u -m src.stream_simulator --data-dir "$(DATA_DIR)" --report-dir "$(REPORT_DIR)" $(if $(LIMIT),--limit "$(LIMIT)") $(if $(RATE),--rate "$(RATE)") $(if $(BATCH_SIZE),--batch-size "$(BATCH_SIZE)")
+
+dashboard: REPORT_DIR = artifacts/day-21
+dashboard:
+	uv run --locked --group dashboard python -m streamlit run app/dashboard.py --server.address=127.0.0.1 --server.headless=true --browser.gatherUsageStats=false -- --report-dir "$(REPORT_DIR)"
 
 reproduce-day20: REPORT_DIR = artifacts/day-20
 reproduce-day20:

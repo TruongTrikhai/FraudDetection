@@ -53,6 +53,7 @@ Kaggle phiên 21 đã chấm một lần trên **118.108 giao dịch Test**, g�
 | Ngày 18 | [Độ trễ API và nhật ký quyết định](reports/day-18/README.md) | Đo 10.000 yêu cầu sau khởi động. Với 4 người dùng đồng thời, p95 là 26,75 ms và thông lượng đạt 184,31 yêu cầu/giây trên máy thử |
 | Ngày 19 | [Theo dõi phân phối đầu vào](reports/day-19/README.md) | 25 trong 431 cột có PSI > 0,2 ít nhất một lần. Năm cột vượt ngưỡng trong cả ba khoảng của Calibration |
 | Ngày 20 | [Giám sát với nhãn trễ 30 ngày](reports/day-20/README.md) | PR-AUC giảm giữa hai tuần đủ nhãn. Chưa xác định được thời điểm hiệu chỉnh xác suất bắt đầu suy giảm |
+| Ngày 21 | [Phát lại giao dịch và dashboard Streamlit](reports/day-21/README.md) | Qua 462 yêu cầu HTTP, cả 118.108 quyết định khớp Kaggle. Đủ SHAP cho 2.566 giao dịch bị chặn |
 
 Mỗi ngày có một báo cáo tại `reports/day-XX/README.md`. Mỗi phần được cập nhật ngay khi hoàn thành, kèm tệp đã tạo, cách kiểm tra, kết quả và việc còn chờ.
 
@@ -164,6 +165,14 @@ Chạy `make reproduce-day20` để theo dõi điểm LightGBM thô đã lưu tr
 
 [Biểu đồ hiệu năng](reports/day-20/performance.png) · [Cách mô phỏng và giới hạn](reports/day-20/README.md) · [Chỉ số theo ngày và tuần](reports/day-20/metrics.json)
 
+## Dashboard Streamlit
+
+[Trình mô phỏng](src/stream_simulator.py) phát lại các giao dịch Test theo thời gian qua FastAPI nội bộ, dùng quyết định M4 đã lưu trước khi mở nhãn ở Ngày 13. Dashboard cho phép theo dõi luồng, xem SHAP cho giao dịch bị chặn, thay đổi giả định chi phí và kiểm tra biến động phân phối. Thay đổi trên màn hình không ghi vào cấu hình hoặc đánh giá lại Test.
+
+Khi đã có [dữ liệu và tệp mô hình riêng](reports/day-21/README.md), chạy `docker compose up -d --wait redis`, `make reproduce-day21`, sau đó `make dashboard` và mở [127.0.0.1:8501](http://127.0.0.1:8501). Có thể xem lại phiên đã lưu với riêng lệnh `make dashboard`.
+
+[Ảnh minh họa trên dữ liệu giả lập](reports/day-21/preview.png) · [Kết quả đối chiếu](reports/day-21/summary.json) · [Hướng dẫn từng tab](reports/day-21/README.md)
+
 ## Cấu trúc dự án
 
 | Đường dẫn | Nội dung |
@@ -177,6 +186,7 @@ Chạy `make reproduce-day20` để theo dõi điểm LightGBM thô đã lưu tr
 | [app/](app/) | FastAPI, bộ quyết định, chương trình đánh giá, kho đặc trưng Redis và nhật ký Parquet |
 | [benchmarks/](benchmarks/) | Kịch bản Locust gửi giao dịch qua HTTP |
 | [src/monitor.py](src/monitor.py) và [monitoring/](monitoring/) | Giám sát PSI và Wasserstein, môi trường Evidently và kiểm thử |
+| [src/stream_simulator.py](src/stream_simulator.py) và [app/dashboard.py](app/dashboard.py) | Phát lại sự kiện qua HTTP và xem kết quả bằng Streamlit |
 
 ## Giới hạn của UID
 

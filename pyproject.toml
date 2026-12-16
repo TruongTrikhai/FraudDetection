@@ -29,6 +29,11 @@ build-backend = "uv_build"
 module-name = "fraud_detection"
 
 [dependency-groups]
+dashboard = [
+    "streamlit>=1.55,<2",
+    "pandas>=2.2,<4",
+    "altair>=5,<7",
+]
 benchmark = [
     "locust>=2.32,<3",
     "psutil>=6,<8",

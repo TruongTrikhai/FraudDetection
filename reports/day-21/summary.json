@@ -1,0 +1,14 @@
+{
+  "source": "kaggle_v21_actions",
+  "split": "test",
+  "rows": 118108,
+  "requests": 462,
+  "batch_size": 256,
+  "actions": {
+    "APPROVE": 97913,
+    "STEP_UP": 17629,
+    "BLOCK": 2566
+  },
+  "blocked_explanations": 2566,
+  "matched": 118108
+}
